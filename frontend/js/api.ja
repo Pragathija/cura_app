@@ -1,0 +1,91 @@
+// Central API service
+const API_BASE = 'http://localhost:8080/api';
+
+const api = {
+    async request(endpoint, options = {}) {
+        const token = localStorage.getItem('token');
+        const headers = {
+            'Content-Type': 'application/json',
+            ...options.headers
+        };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        
+        const response = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(error || 'Request failed');
+        }
+        return response.json();
+    },
+    
+    // Auth
+    login: (email, password) => api.request('/auth/login', {
+        method: 'POST', body: JSON.stringify({ email, password })
+    }),
+    register: (userData) => api.request('/auth/register', {
+        method: 'POST', body: JSON.stringify(userData)
+    }),
+    doctorLogin: (doctorId, name, password) => api.request('/auth/doctor-login', {
+        method: 'POST', body: JSON.stringify({ doctorId, name, password })
+    }),
+    
+    // Doctors
+    getDoctors: () => api.request('/doctors'),
+    getDoctor: (id) => api.request(`/doctors/${id}`),
+    
+    // Patients
+    getPatients: () => api.request('/patients'),
+    getPatientsByDoctor: (doctorId) => api.request(`/patients/doctor/${doctorId}`),
+    createPatient: (data) => api.request('/patients', { method: 'POST', body: JSON.stringify(data) }),
+    
+    // Appointments
+    getAppointments: () => api.request('/appointments'),
+    getAppointmentsByDoctor: (doctorId) => api.request(`/appointments/doctor/${doctorId}`),
+    getAppointmentsByPatient: (patientId) => api.request(`/appointments/patient/${patientId}`),
+    createAppointment: (data) => api.request('/appointments', { method: 'POST', body: JSON.stringify(data) }),
+    updateAppointmentStatus: (id, status) => api.request(`/appointments/${id}/status`, {
+        method: 'PATCH', body: JSON.stringify({ status })
+    }),
+    
+    // Medications
+    getMedications: () => api.request('/medications'),
+    getMedicationsByCategory: (category) => api.request(`/medications/category/${category}`),
+    
+    // Reviews
+    getReviewsByDoctor: (doctorId) => api.request(`/reviews/doctor/${doctorId}`),
+    
+    // Health Metrics
+    getLatestMetrics: (patientId) => api.request(`/health-metrics/patient/${patientId}/latest`),
+    
+    // Alerts
+    getAlerts: (patientId) => api.request(`/alerts/patient/${patientId}`)
+};
+
+// Auth helpers
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('doctor');
+    window.location.href = 'login.html';
+}
+
+function isAuthenticated() {
+    return !!localStorage.getItem('token');
+}
+
+function getUser() {
+    return JSON.parse(localStorage.getItem('user') || '{}');
+}
+
+function getDoctor() {
+    return JSON.parse(localStorage.getItem('doctor') || '{}');
+}
+
+// Protect pages
+document.addEventListener('DOMContentLoaded', () => {
+    const protectedPages = ['dashboard', 'appointments', 'patients', 'pharmacy', 'profile', 'doctor-dashboard', 'doc-appointments', 'online-consult', 'reviews', 'alerts', 'medications', 'emergency', 'notifications'];
+    const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+    if (protectedPages.includes(currentPage) && !isAuthenticated()) {
+        window.location.href = 'login.html';
+    }
+});

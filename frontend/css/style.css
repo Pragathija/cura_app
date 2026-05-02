@@ -1,0 +1,58 @@
+/* Custom styles for Cura Healthcare — delegates colours to theme.css */
+:root {
+  --cura-50: #f0fdf4;
+  --cura-100: #dcfce7;
+  --cura-200: #bbf7d0;
+  --cura-300: #86efac;
+  --cura-400: #4ade80;
+  --cura-500: #22c55e;
+  --cura-600: #2ab891;
+  --cura-700: #167b62;
+  --cura-800: #0f5e4a;
+  --cura-900: #064e3b;
+}
+.bg-cura-600 { background-color: #2ab891; }
+.text-cura-600 { color: #2ab891; }
+.border-cura-600 { border-color: #2ab891; }
+.hover\:bg-cura-700:hover { background-color: #167b62; }
+/* etc. */
+/* Focus rings use brand colour */
+*:focus-visible {
+    outline: 2px solid var(--c-500, #527A7A);
+    outline-offset: 2px;
+}
+
+/* Hover card lift */
+.hover-card {
+    transition: all 0.3s ease;
+}
+.hover-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(36, 48, 64, 0.12);
+}
+
+/* Loading spinner (colour uses theme var) */
+.spinner {
+    border: 3px solid var(--c-50, #D4DDD4);
+    border-top: 3px solid var(--c-500, #527A7A);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive table */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Print */
+@media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+}

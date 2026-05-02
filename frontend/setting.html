@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cura Doctor Portal — Settings">
+    <title>Settings — Cura Doctor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); }
+        .settings-card { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-xl); transition: all .25s; }
+        .settings-card:hover { border-color: var(--c-500); }
+        .settings-item { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); transition: background .2s; cursor: pointer; }
+        .settings-item:last-child { border-bottom: none; }
+        .settings-item:hover { background: var(--color-bg); }
+    </style>
+</head>
+<body>
+    <div style="display:flex;min-height:100vh;">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+                <a href="doctor-appointments.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Medications</span>
+                </a>
+                
+                <a href="reviews.html" class="sidebar-link">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link active">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-with-sidebar" style="flex:1;overflow-x:hidden;">
+
+            <!-- Topbar -->
+            <div class="topbar no-print">
+                <div>
+                    <h2 style="font-size:1.1rem;font-weight:800;color:var(--c-900);">Settings</h2>
+                    <p style="font-size:0.78rem;color:var(--color-text-muted);">Manage your account preferences</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="alertBadge" style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--color-danger);border-radius:50%;display:none;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:1rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div style="padding:2rem;">
+
+                <!-- Account Settings -->
+                <div class="settings-card animate-fadeInUp" style="margin-bottom:1.5rem;overflow:hidden;">
+                    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);">
+                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Account Settings</h3>
+                    </div>
+                    <div>
+                        <div class="settings-item" onclick="showChangePasswordModal()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-lock" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Change Password</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color:var(--color-text-muted);font-size:0.75rem;"></i>
+                        </div>
+                        <div class="settings-item" onclick="showNotificationSettings()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-bell" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Notification Preferences</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color:var(--color-text-muted);font-size:0.75rem;"></i>
+                        </div>
+                        <div class="settings-item" onclick="showLanguageSettings()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-globe" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Language</span>
+                            </div>
+                            <span style="font-size:0.8rem;color:var(--color-text-muted);">English</span>
+                        </div>
+                        <div class="settings-item" onclick="toggleAvailability()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-clock" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Availability Status</span>
+                            </div>
+                            <span id="availabilityStatus" style="font-size:0.75rem;padding:0.25rem 0.75rem;background:#dcfce7;color:#16a34a;border-radius:20px;font-weight:600;">Available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Privacy & Security -->
+                <div class="settings-card animate-fadeInUp animate-delay-100" style="margin-bottom:1.5rem;overflow:hidden;">
+                    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);">
+                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Privacy & Security</h3>
+                    </div>
+                    <div>
+                        <div class="settings-item" onclick="showPrivacySettings()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-shield-alt" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Privacy Settings</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color:var(--color-text-muted);font-size:0.75rem;"></i>
+                        </div>
+                        <div class="settings-item" onclick="showTwoFactorModal()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-mobile-alt" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Two-Factor Authentication</span>
+                            </div>
+                            <span style="font-size:0.75rem;padding:0.25rem 0.75rem;background:#fee2e2;color:#dc2626;border-radius:20px;font-weight:600;">Disabled</span>
+                        </div>
+                        <div class="settings-item" onclick="showSessionsModal()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-desktop" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Active Sessions</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color:var(--color-text-muted);font-size:0.75rem;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About -->
+                <div class="settings-card animate-fadeInUp animate-delay-200" style="margin-bottom:1.5rem;overflow:hidden;">
+                    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);">
+                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">About</h3>
+                    </div>
+                    <div>
+                        <div class="settings-item">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-info-circle" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Version</span>
+                            </div>
+                            <span style="font-size:0.8rem;color:var(--color-text-muted);">1.0.0</span>
+                        </div>
+                        <div class="settings-item" onclick="showTerms()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-file-alt" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Terms of Service</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color:var(--color-text-muted);font-size:0.75rem;"></i>
+                        </div>
+                        <div class="settings-item" onclick="showPrivacyPolicy()">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <i class="fas fa-user-shield" style="color:var(--c-500);width:1.25rem;"></i>
+                                <span style="font-size:0.9rem;color:var(--c-900);">Privacy Policy</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color:var(--color-text-muted);font-size:0.75rem;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logout Button -->
+                <button onclick="logout()" class="animate-fadeInUp animate-delay-300" style="width:100%;padding:1rem;background:#fee2e2;color:#dc2626;border:1px solid #fecaca;border-radius:var(--radius-xl);font-size:0.95rem;font-weight:700;cursor:pointer;transition:background .2s;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'">
+                    <i class="fas fa-sign-out-alt" style="margin-right:0.5rem;"></i>Logout
+                </button>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Role guard
+        (function() {
+            const hospital = Storage.getHospital();
+            if (hospital) {
+                window.location.href = 'hospital-profile.html';
+                return;
+            }
+            const doctor = Storage.getDoctor();
+            if (!doctor) {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doctor.name || 'Doctor');
+            document.getElementById('sidebarDoctorSpec').textContent = doctor.specialization || 'General Physician';
+            
+            // Update availability status based on doctor data
+            const availabilityEl = document.getElementById('availabilityStatus');
+            if (doctor.available === false) {
+                availabilityEl.textContent = 'Unavailable';
+                availabilityEl.style.background = '#fee2e2';
+                availabilityEl.style.color = '#dc2626';
+            }
+        })();
+
+        function showChangePasswordModal() {
+            alert('Change password feature coming soon!');
+        }
+
+        function showNotificationSettings() {
+            alert('Notification settings feature coming soon!');
+        }
+
+        function showLanguageSettings() {
+            alert('Language settings feature coming soon!');
+        }
+
+        function toggleAvailability() {
+            const doctor = Storage.getDoctor();
+            const statusEl = document.getElementById('availabilityStatus');
+            const newStatus = doctor.available === false;
+            
+            // Toggle in local storage
+            doctor.available = newStatus;
+            Storage.setDoctor(doctor);
+            
+            // Update UI
+            if (newStatus) {
+                statusEl.textContent = 'Available';
+                statusEl.style.background = '#dcfce7';
+                statusEl.style.color = '#16a34a';
+                UI.showSuccess('You are now available for appointments');
+            } else {
+                statusEl.textContent = 'Unavailable';
+                statusEl.style.background = '#fee2e2';
+                statusEl.style.color = '#dc2626';
+                UI.showSuccess('You are now unavailable for appointments');
+            }
+        }
+
+        function showPrivacySettings() {
+            alert('Privacy settings feature coming soon!');
+        }
+
+        function showTwoFactorModal() {
+            alert('Two-factor authentication feature coming soon!');
+        }
+
+        function showSessionsModal() {
+            alert('Active sessions feature coming soon!');
+        }
+
+        function showTerms() {
+            alert('Terms of Service');
+        }
+
+        function showPrivacyPolicy() {
+            alert('Privacy Policy');
+        }
+    </script>
+</body>
+</html>
+
+
+

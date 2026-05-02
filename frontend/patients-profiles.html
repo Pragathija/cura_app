@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            blue:   { 50:'#eef4f4', 100:'#d4ddd4', 200:'#b3c8b4', 400:'#6e957f', 500:'#527a7a', 600:'#527a7a', 700:'#2e4f5a', 800:'#243040' },
+            green:  { 50:'#eef4f0', 100:'#d4ddd4', 500:'#8fae90', 600:'#527a7a', 700:'#2e4f5a' },
+        }}}}
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+    <title>Patient Profile - Cura</title>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div style="display:flex;min-height:100vh;">
+        <!-- SIDEBAR -->
+        <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link active">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+                <a href="doctor-appointments.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Medications</span>
+                </a>
+                
+                <a href="reviews.html" class="sidebar-link">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-with-sidebar" style="flex:1;overflow-x:hidden;">
+            <!-- Topbar -->
+            <div class="topbar no-print">
+                <div>
+                    <h2 style="font-size:1.1rem;font-weight:800;color:var(--c-900);">Patient Profile</h2>
+                    <p style="font-size:0.78rem;color:var(--color-text-muted);">View patient details</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="alertBadge" style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--color-danger);border-radius:50%;display:none;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:1rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div style="padding:2rem;">
+                <div class="max-w-2xl mx-auto px-4">
+                    <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                        <div class="flex items-center space-x-6 mb-8">
+                            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-green-600 text-3xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-800">Patient Details</h2>
+                                <p class="text-gray-500">Medical Profile</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-50 rounded-lg p-4"><p class="text-xs text-gray-400">Name</p><p class="font-semibold text-gray-800">N/A</p></div>
+                            <div class="bg-gray-50 rounded-lg p-4"><p class="text-xs text-gray-400">Age</p><p class="font-semibold text-gray-800">N/A</p></div>
+                            <div class="bg-gray-50 rounded-lg p-4"><p class="text-xs text-gray-400">Blood Group</p><p class="font-semibold text-gray-800">N/A</p></div>
+                            <div class="bg-gray-50 rounded-lg p-4"><p class="text-xs text-gray-400">Condition</p><p class="font-semibold text-gray-800">N/A</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        (function() {
+            const doctor = Storage.getDoctor();
+            if (!doctor) {
+                window.location.href = 'login.html';
+                return;
+            }
+            // Update sidebar with doctor info
+            const nameEl = document.getElementById('sidebarDoctorName');
+            const specEl = document.getElementById('sidebarDoctorSpec');
+            if (nameEl) nameEl.textContent = 'Dr. ' + (doctor.name || 'Doctor');
+            if (specEl) specEl.textContent = doctor.specialization || 'General Physician';
+        })();
+
+        // Fetch and display patient details
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const patientId = urlParams.get('patient');
+            
+            if (!patientId) {
+                UI.showError('No patient ID provided');
+                return;
+            }
+
+            try {
+                const patient = await API.getPatient(patientId);
+                if (patient) {
+                    // Update UI elements
+                    const fields = {
+                        'Name': patient.fullName || patient.name || 'N/A',
+                        'Age': patient.age ? patient.age + ' years' : 'N/A',
+                        'Blood Group': patient.bloodGroup || 'N/A',
+                        'Condition': patient.condition || 'Stable'
+                    };
+
+                    const detailCards = document.querySelectorAll('.grid > div');
+                    detailCards.forEach(card => {
+                        const label = card.querySelector('p.text-xs')?.textContent;
+                        const valueEl = card.querySelector('p.font-semibold');
+                        if (label && fields[label] && valueEl) {
+                            valueEl.textContent = fields[label];
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to load patient profile:', err);
+                UI.showError('Failed to load patient details');
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

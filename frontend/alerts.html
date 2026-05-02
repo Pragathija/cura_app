@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts & Notifications - Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            blue:   { 50:'#eef4f4', 100:'#d4ddd4', 500:'#527a7a', 600:'#527a7a', 700:'#2e4f5a', 800:'#243040' },
+        }}}}
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div style="display:flex;min-height:100vh;">
+        <!-- SIDEBAR -->
+        <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+                <a href="doctor-appointments.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Medications</span>
+                </a>
+                
+                <a href="reviews.html" class="sidebar-link">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-with-sidebar" style="flex:1;overflow-x:hidden;">
+            <!-- Topbar -->
+            <div class="topbar no-print">
+                <div>
+                    <h2 style="font-size:1.1rem;font-weight:800;color:var(--c-900);">Alerts &amp; Notifications</h2>
+                    <p style="font-size:0.78rem;color:var(--color-text-muted);">View all notifications</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:1rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div style="padding:2rem;">
+                <div class="max-w-3xl mx-auto px-4">
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex gap-2">
+                <button onclick="filterAlerts('all')" class="px-3 py-1 rounded-lg text-sm font-medium bg-blue-600 text-white" id="filterAll">All</button>
+                <button onclick="filterAlerts('Active')" class="px-3 py-1 rounded-lg text-sm font-medium bg-gray-200 text-gray-700" id="filterActive">Active</button>
+                <button onclick="filterAlerts('Resolved')" class="px-3 py-1 rounded-lg text-sm font-medium bg-gray-200 text-gray-700" id="filterResolved">Resolved</button>
+            </div>
+            <span id="alertCount" class="text-sm text-gray-500">Loading...</span>
+        </div>
+
+        <div id="alertsList" class="space-y-4">
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                <p>Loading alerts...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let allAlerts = [];
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadAlerts();
+        });
+
+        async function loadAlerts() {
+            try {
+                const alerts = await API.getAlerts();
+                allAlerts = alerts.sort((a, b) => new Date(b.triggeredAt) - new Date(a.triggeredAt));
+                renderAlerts();
+            } catch (err) {
+                document.getElementById('alertsList').innerHTML = 
+                    '<div class="text-center py-8 text-red-500"><i class="fas fa-exclamation-circle text-2xl mb-2"></i><p>Failed to load alerts.</p></div>';
+            }
+        }
+
+        function filterAlerts(status) {
+            currentFilter = status;
+            document.getElementById('filterAll').className = status === 'all' ? 'px-3 py-1 rounded-lg text-sm font-medium bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-sm font-medium bg-gray-200 text-gray-700';
+            document.getElementById('filterActive').className = status === 'Active' ? 'px-3 py-1 rounded-lg text-sm font-medium bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-sm font-medium bg-gray-200 text-gray-700';
+            document.getElementById('filterResolved').className = status === 'Resolved' ? 'px-3 py-1 rounded-lg text-sm font-medium bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-sm font-medium bg-gray-200 text-gray-700';
+            renderAlerts();
+        }
+
+        function renderAlerts() {
+            const list = document.getElementById('alertsList');
+            let filtered = allAlerts;
+            if (currentFilter !== 'all') {
+                filtered = allAlerts.filter(a => a.status === currentFilter);
+            }
+
+            document.getElementById('alertCount').textContent = filtered.length + ' alert' + (filtered.length !== 1 ? 's' : '');
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="text-center py-8 text-gray-500"><i class="fas fa-check-circle text-2xl mb-2"></i><p>No alerts to display.</p></div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(alert => {
+                const severityColors = {
+                    'Critical': { bg: 'bg-red-50', border: 'border-red-200', icon: 'text-red-500', title: 'text-red-800', text: 'text-red-700', time: 'text-red-500' },
+                    'High': { bg: 'bg-orange-50', border: 'border-orange-200', icon: 'text-orange-500', title: 'text-orange-800', text: 'text-orange-700', time: 'text-orange-500' },
+                    'Medium': { bg: 'bg-yellow-50', border: 'border-yellow-200', icon: 'text-yellow-500', title: 'text-yellow-800', text: 'text-yellow-700', time: 'text-yellow-500' },
+                    'Low': { bg: 'bg-blue-50', border: 'border-blue-200', icon: 'text-blue-500', title: 'text-blue-800', text: 'text-blue-700', time: 'text-blue-500' }
+                };
+                const c = severityColors[alert.severity] || severityColors['Low'];
+                const icon = alert.alertType && alert.alertType.includes('Emergency') ? 'fa-exclamation-circle' : 
+                             alert.alertType && alert.alertType.includes('Medication') ? 'fa-pills' :
+                             alert.alertType && alert.alertType.includes('Appointment') ? 'fa-calendar-check' : 'fa-bell';
+                const timeAgo = alert.triggeredAt ? new Date(alert.triggeredAt).toLocaleString('en-IN') : 'Unknown';
+                const resolveBtn = alert.status === 'Active' ? 
+                    '<button onclick="resolveAlert(' + alert.id + ')" class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200">Resolve</button>' : 
+                    '<span class="text-xs text-gray-400">Resolved</span>';
+
+                return '<div class="' + c.bg + ' border ' + c.border + ' rounded-xl p-5 flex items-start space-x-4">' +
+                    '<i class="fas ' + icon + ' ' + c.icon + ' text-2xl mt-0.5"></i>' +
+                    '<div class="flex-1">' +
+                        '<div class="flex justify-between items-start">' +
+                            '<h3 class="font-bold ' + c.title + '">' + (alert.alertType || 'Notification') + '</h3>' +
+                            resolveBtn +
+                        '</div>' +
+                        '<p class="' + c.text + ' text-sm mt-1">' + (alert.description || 'No details available.') + '</p>' +
+                        '<p class="text-xs ' + c.time + ' mt-2">' + timeAgo + ' &middot; Severity: ' + (alert.severity || 'Low') + '</p>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        async function resolveAlert(id) {
+            try {
+                await API.updateAlertStatus(id, 'Resolved');
+                UI.showSuccess('Alert resolved!');
+                await loadAlerts();
+            } catch (err) {
+                UI.showError(err.message || 'Failed to resolve alert.');
+            }
+        }
+    </script>
+        </div>
+        </main>
+    </div>
+    <script>
+        (function() {
+            const doctor = Storage.getDoctor();
+            if (!doctor) {
+                window.location.href = 'login.html';
+                return;
+            }
+            const nameEl = document.getElementById('sidebarDoctorName');
+            const specEl = document.getElementById('sidebarDoctorSpec');
+            if (nameEl) nameEl.textContent = 'Dr. ' + (doctor.name || 'Doctor');
+            if (specEl) specEl.textContent = doctor.specialization || 'General Physician';
+        })();
+    </script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); font-family: 'Inter', sans-serif; }
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+            z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .modal-panel {
+            background: #fff; border-radius: var(--radius-xl); width: 100%; max-width: 28rem;
+            max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-xl);
+        }
+        .form-control { width: 100%; padding: 0.625rem 0.875rem; border: 1px solid var(--color-border); border-radius: 8px; font-size: 0.875rem; transition: border-color 0.2s; }
+        .form-control:focus { outline: none; border-color: var(--c-500); }
+        .btn { padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+        .btn-primary { background: var(--c-500); color: #fff; }
+        .btn-primary:hover { background: var(--c-600); }
+        .btn-ghost { background: transparent; color: var(--c-700); }
+        .btn-ghost:hover { background: var(--color-bg); }
+    </style>
+</head>
+<body>
+
+    <!-- Common Navbar -->
+    <nav class="navbar-glass no-print">
+        <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;justify-content:space-between;">
+            <a href="patient-dashboard.html" class="cura-logo" style="font-size:1.15rem;">
+                <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;">
+                    <i class="fas fa-heartbeat animate-heartbeat"></i>
+                </span>
+                Cura<span class="logo-dot"></span>
+            </a>
+            <div style="display:flex;align-items:center;gap:0.25rem;">
+                <a href="patient-dashboard.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-home" style="margin-right:0.3rem;"></i>Home
+                </a>
+                <a href="patient-appointments.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-calendar" style="margin-right:0.3rem;"></i>Appointments
+                </a>
+                <a href="hospitals.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-hospital" style="margin-right:0.3rem;"></i>Hospitals
+                </a>
+                <a href="medications.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-pills" style="margin-right:0.3rem;"></i>Medications
+                </a>
+                <a href="reviews.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-star" style="margin-right:0.3rem;"></i>Reviews
+                </a>
+                <a href="patient-profile.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;background:color-mix(in srgb,var(--c-500) 10%,#fff);color:var(--c-700);">
+                    <i class="fas fa-user-circle" style="margin-right:0.3rem;"></i>Profile
+                </a>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.625rem;">
+                <div style="text-align:right;margin-right:0.25rem;">
+                    <p id="navUserName" style="font-size:0.8rem;font-weight:700;color:var(--c-900);">Patient</p>
+                    <p style="font-size:0.7rem;color:var(--color-text-muted);">Patient Account</p>
+                </div>
+                <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;color:var(--c-700);" title="Notifications">
+                    <i class="fas fa-bell" style="font-size:1rem;"></i>
+                    <span id="navAlertBadge" style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-danger);border-radius:50%;display:none;border:1.5px solid #fff;"></span>
+                </button>
+                <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div style="max-width:800px;margin:0 auto;padding:2rem 1.5rem;">
+        <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;" class="animate-fadeInUp">
+
+            <!-- Header -->
+            <div style="padding:1.75rem 2rem;border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <div id="profileAvatar" style="width:4rem;height:4rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;flex-shrink:0;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h2 id="profileName" style="font-size:1.35rem;font-weight:800;color:var(--c-900);">Loading…</h2>
+                        <p id="profileSubtitle" style="font-size:0.85rem;color:var(--color-text-muted);">—</p>
+                    </div>
+                </div>
+                <button onclick="showEditModal()" class="btn btn-primary btn-sm"><i class="fas fa-edit" style="margin-right:0.3rem;"></i>Edit Profile</button>
+            </div>
+
+            <!-- Details Grid -->
+            <div id="profileDetails" style="padding:1.5rem 2rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <p style="grid-column:1/-1;color:var(--color-text-muted);text-align:center;padding:1rem;">Loading profile data…</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editModal" class="modal-overlay hidden">
+        <div class="modal-panel" style="max-width:32rem;">
+            <div style="padding:1.5rem 1.75rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="font-size:1rem;font-weight:800;color:var(--c-900);">Edit Profile</h3>
+                <button onclick="hideEditModal()" style="background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:1.1rem;"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="padding:1.5rem 1.75rem;">
+                <form id="editForm" class="space-y-4">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div><label class="form-label">Full Name <span style="color:var(--color-danger);">*</span></label><input type="text" id="epName" class="form-control" required></div>
+                        <div><label class="form-label">Email <span style="color:var(--color-danger);">*</span></label><input type="email" id="epEmail" class="form-control" required></div>
+                        <div><label class="form-label">Age</label><input type="number" id="epAge" class="form-control" min="0" max="120"></div>
+                        <div>
+                            <label class="form-label">Gender</label>
+                            <select id="epGender" class="form-control">
+                                <option value="">Select</option><option>Male</option><option>Female</option><option>Other</option>
+                            </select>
+                        </div>
+                        <div><label class="form-label">Contact Number</label><input type="text" id="epContact" class="form-control"></div>
+                        <div>
+                            <label class="form-label">Blood Group</label>
+                            <select id="epBlood" class="form-control">
+                                <option value="">Select</option>
+                                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top:1rem;"><label class="form-label">Address</label><input type="text" id="epAddress" class="form-control"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+                        <div><label class="form-label">Emergency Contact</label><input type="text" id="epEmergency" class="form-control"></div>
+                        <div><label class="form-label">Allergies</label><input type="text" id="epAllergies" class="form-control" placeholder="e.g. Penicillin, peanuts"></div>
+                    </div>
+
+                    <div id="editError" class="alert alert-danger hidden"></div>
+                    <div style="display:flex;gap:0.875rem;margin-top:0.5rem;">
+                        <button type="button" onclick="hideEditModal()" class="btn btn-ghost" style="flex:1;border:1.5px solid var(--color-border);">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="flex:2;"><i class="fas fa-save"></i> Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+        // Immediate redirect check BEFORE any other JS loads
+        (function() {
+            const user = localStorage.getItem('cura_user');
+            const doctor = localStorage.getItem('cura_doctor');
+            const hospital = localStorage.getItem('cura_hospital');
+            const userRole = localStorage.getItem('cura_user_role');
+            
+            if (!user && !doctor && !hospital) {
+                window.location.replace('login.html');
+                return;
+            }
+            
+            if (userRole === 'DOCTOR' && doctor) {
+                window.location.replace('doctor-dashboard.html');
+                return;
+            }
+            if (userRole === 'HOSPITAL' && hospital) {
+                window.location.replace('hospitals.html');
+                return;
+            }
+            
+            if (!user || (userRole && userRole !== 'PATIENT')) {
+                if (doctor) {
+                    window.location.replace('doctor-dashboard.html');
+                } else if (hospital) {
+                    window.location.replace('hospitals.html');
+                } else {
+                    window.location.replace('login.html');
+                }
+                return;
+            }
+        })();
+    </script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let currentPatient = null;
+        let patientId = null;
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const user = Storage.getUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            patientId = user.id;
+            
+            // Load patient data
+            let patient = user;
+            try {
+                if (user.id && !isNaN(user.id)) {
+                    const data = await API.getPatient(user.id);
+                    if (data) patient = data;
+                }
+            } catch (e) {}
+            currentPatient = patient;
+            
+            // Update navbar
+            document.getElementById('navUserName').textContent = user.fullName || user.name || 'Patient';
+            
+            // Load profile display
+            loadProfile(patient);
+        });
+
+        function loadProfile(patient) {
+            // Avatar
+            document.getElementById('profileAvatar').style.background = 'linear-gradient(135deg,#16a34a,#059669)';
+            document.getElementById('profileName').textContent = patient.fullName || patient.name || 'Patient';
+            document.getElementById('profileSubtitle').textContent = patient.email || '';
+            
+            const fields = [
+                { label: 'Age', value: patient.age },
+                { label: 'Gender', value: patient.gender },
+                { label: 'Contact', value: patient.contactNumber || patient.phone },
+                { label: 'Blood Group', value: patient.bloodGroup },
+                { label: 'Address', value: patient.address },
+                { label: 'Emergency Contact', value: patient.emergencyContact },
+                { label: 'Allergies', value: patient.allergies },
+                { label: 'Email', value: patient.email }
+            ];
+
+            document.getElementById('profileDetails').innerHTML = fields.map(f => `
+                <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem 1rem;">
+                    <p style="font-size:0.7rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">${f.label}</p>
+                    <p style="font-size:0.9rem;font-weight:700;color:var(--c-900);margin-top:0.15rem;">${f.value || 'N/A'}</p>
+                </div>
+            `).join('');
+        }
+
+        function showEditModal() {
+            document.getElementById('editError').classList.add('hidden');
+            
+            const p = currentPatient || {};
+            document.getElementById('epName').value = p.fullName || p.name || '';
+            document.getElementById('epEmail').value = p.email || '';
+            document.getElementById('epAge').value = p.age || '';
+            document.getElementById('epGender').value = p.gender || '';
+            document.getElementById('epContact').value = p.contactNumber || p.phone || '';
+            document.getElementById('epBlood').value = p.bloodGroup || '';
+            document.getElementById('epAddress').value = p.address || '';
+            document.getElementById('epEmergency').value = p.emergencyContact || '';
+            document.getElementById('epAllergies').value = p.allergies || '';
+            
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function hideEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('editError');
+            errEl.classList.add('hidden');
+            
+            const payload = {
+                fullName: document.getElementById('epName').value,
+                email: document.getElementById('epEmail').value,
+                age: parseInt(document.getElementById('epAge').value) || null,
+                gender: document.getElementById('epGender').value,
+                contactNumber: document.getElementById('epContact').value,
+                bloodGroup: document.getElementById('epBlood').value,
+                address: document.getElementById('epAddress').value,
+                emergencyContact: document.getElementById('epEmergency').value,
+                allergies: document.getElementById('epAllergies').value
+            };
+            
+            try {
+                const updatedPatient = await API.updatePatient(patientId, payload);
+                
+                // Update localStorage
+                const user = Storage.getUser();
+                if (user) {
+                    user.fullName = payload.fullName;
+                    user.email = payload.email;
+                    user.age = payload.age;
+                    user.gender = payload.gender;
+                    user.contactNumber = payload.contactNumber;
+                    user.bloodGroup = payload.bloodGroup;
+                    user.address = payload.address;
+                    user.emergencyContact = payload.emergencyContact;
+                    user.allergies = payload.allergies;
+                    Storage.setUser(user);
+                }
+                
+                UI.showSuccess('Profile updated successfully!');
+                
+                currentPatient = updatedPatient && typeof updatedPatient === 'object' ? updatedPatient : { ...currentPatient, ...payload };
+                
+                document.getElementById('profileName').textContent = payload.fullName || 'Patient';
+                document.getElementById('profileSubtitle').textContent = payload.email || '';
+                document.getElementById('navUserName').textContent = payload.fullName || 'Patient';
+                
+                hideEditModal();
+                loadProfile(currentPatient);
+            } catch (err) {
+                errEl.textContent = err.message || 'Failed to update profile.';
+                errEl.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Select your role to get started with Cura Healthcare.">
+    <title>Select Role — Cura Healthcare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+    <div class="auth-layout">
+        <!-- Left Panel -->
+        <div class="auth-panel-left">
+            <div style="position:relative;z-index:2;max-width:26rem;">
+                <div class="auth-logo-mark">
+                    <i class="fas fa-heartbeat" style="animation:heartbeat 1.5s ease-in-out infinite;"></i>
+                </div>
+                <h1 class="auth-tagline">One platform.<br>Every role.<br>Total care.</h1>
+                <p class="auth-sub">Whether you're a patient seeking care, a doctor managing your practice, or a hospital administrator — Cura has everything you need.</p>
+                <div style="margin-top:2.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;text-align:center;">
+                    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:1.25rem 0.75rem;">
+                        <i class="fas fa-stethoscope" style="font-size:1.5rem;color:var(--c-200);margin-bottom:0.5rem;display:block;"></i>
+                        <p style="font-size:0.78rem;color:rgba(255,255,255,0.75);font-weight:600;">Doctors</p>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:1.25rem 0.75rem;">
+                        <i class="fas fa-user-injured" style="font-size:1.5rem;color:var(--c-200);margin-bottom:0.5rem;display:block;"></i>
+                        <p style="font-size:0.78rem;color:rgba(255,255,255,0.75);font-weight:600;">Patients</p>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:1.25rem 0.75rem;">
+                        <i class="fas fa-hospital" style="font-size:1.5rem;color:var(--c-200);margin-bottom:0.5rem;display:block;"></i>
+                        <p style="font-size:0.78rem;color:rgba(255,255,255,0.75);font-weight:600;">Hospitals</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="auth-panel-right">
+            <div style="width:100%;max-width:30rem;" class="animate-fadeIn">
+
+                <!-- Logo -->
+                <a href="index.html" class="cura-logo" style="font-size:1.25rem;margin-bottom:2rem;display:inline-flex;">
+                    <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;">
+                        <i class="fas fa-heartbeat"></i>
+                    </span>
+                    Cura<span class="logo-dot"></span>
+                </a>
+
+                <h2 style="font-size:1.65rem;font-weight:800;color:var(--c-900);letter-spacing:-0.025em;margin-bottom:0.4rem;">How are you using Cura?</h2>
+                <p style="color:var(--color-text-muted);font-size:0.9rem;margin-bottom:2rem;">Select your role to continue</p>
+
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <a href="patient-registration.html" class="role-card role-card-patient" style="text-decoration:none;">
+                        <div style="display:flex;align-items:center;gap:1.25rem;text-align:left;">
+                            <div class="role-card-icon" style="width:3.25rem;height:3.25rem;flex-shrink:0;background:#16a34a;">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <div>
+                                <h3 style="margin-bottom:0.2rem;">Patient</h3>
+                                <p>Book appointments & view health records</p>
+                            </div>
+                            <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--color-border);font-size:0.8rem;"></i>
+                        </div>
+                    </a>
+
+                    <a href="hospital-registration.html" class="role-card role-card-user" style="text-decoration:none;">
+                        <div style="display:flex;align-items:center;gap:1.25rem;text-align:left;">
+                            <div class="role-card-icon" style="width:3.25rem;height:3.25rem;flex-shrink:0;background:var(--c-700);">
+                                <i class="fas fa-hospital"></i>
+                            </div>
+                            <div>
+                                <h3 style="margin-bottom:0.2rem;">Hospital / Clinic</h3>
+                                <p>Register your facility & manage doctors</p>
+                            </div>
+                            <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--color-border);font-size:0.8rem;"></i>
+                        </div>
+                    </a>
+
+                    <a href="doctor-login.html" class="role-card role-card-doctor" style="text-decoration:none;">
+                        <div style="display:flex;align-items:center;gap:1.25rem;text-align:left;">
+                            <div class="role-card-icon" style="width:3.25rem;height:3.25rem;flex-shrink:0;background:var(--c-500);">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <div>
+                                <h3 style="margin-bottom:0.2rem;">Doctor</h3>
+                                <p>Login to manage patients & prescriptions</p>
+                            </div>
+                            <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--color-border);font-size:0.8rem;"></i>
+                        </div>
+                    </a>
+                </div>
+
+                <p style="text-align:center;margin-top:1.75rem;font-size:0.875rem;color:var(--color-text-muted);">
+                    Already have an account?
+                    <a href="login.html" style="color:var(--c-500);font-weight:700;">Sign in</a>
+                </p>
+
+                <div style="margin-top:2rem;text-align:center;">
+                    <a href="index.html" style="font-size:0.8rem;color:var(--color-text-muted);">
+                        <i class="fas fa-home" style="margin-right:0.3rem;"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (Storage.isAuthenticated()) {
+                Storage.navigateToDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
+

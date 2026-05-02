@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cura Doctor Dashboard — Manage your patients, appointments and schedule.">
+    <title>Doctor Dashboard — Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); }
+        .schedule-row:hover { background: color-mix(in srgb, var(--c-50) 30%, #fff); }
+        .quick-link {
+            background: #fff;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: all .25s var(--ease-out);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.625rem;
+        }
+        .quick-link:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: color-mix(in srgb,var(--c-500) 35%,transparent); }
+        .quick-link i { font-size: 1.4rem; }
+        .quick-link p { font-size: 0.82rem; font-weight: 600; color: var(--c-900); }
+    </style>
+</head>
+<body class="dashboard-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link active">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+                <a href="doctor-appointments.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Prescriptions</span>
+                </a>
+
+                <a href="reviews.html" class="sidebar-link">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside> 
+
+<!-- MAIN CONTENT -->
+    <main class="dashboard-content">
+
+            <!-- Topbar -->
+            <div class="topbar no-print">
+                <div>
+                    <h2 id="doctorGreeting" style="font-size:1.1rem;font-weight:800;color:var(--c-900);">Welcome, Dr.</h2>
+                    <p id="doctorSpecialty" style="font-size:0.78rem;color:var(--color-text-muted);">Specialty: —</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="alertBadge" style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--color-danger);border-radius:50%;display:none;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:1rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard body -->
+            <div style="padding:2rem;">
+
+<!-- Stat cards -->
+                <div class="stats-grid animate-fadeInUp" id="statsGrid" style="margin-bottom:2rem;">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:color-mix(in srgb,var(--c-50) 60%,#fff);color:var(--c-500);">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Total Booked</p>
+                            <p class="stat-value" id="totalBooked">—</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#fee2e2;color:#dc2626;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Pending</p>
+                            <p class="stat-value" id="pendingAppointments" style="color:#dc2626;">—</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#dcfce7;color:#16a34a;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Confirmed</p>
+                            <p class="stat-value" id="confirmedAppointments" style="color:#16a34a;">—</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#e0e7ff;color:#4f46e5;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Total Patients</p>
+                            <p class="stat-value" id="totalPatients" style="color:#4f46e5;">—</p>
+                        </div>
+                    </div>
+                </div>
+
+<!-- Schedule + Patients Row -->
+                <div class="schedule-patients-row animate-fadeInUp animate-delay-100" style="margin-bottom:2rem;">
+
+                    <!-- Today's Schedule -->
+                    <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;">
+                        <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                            <div>
+                                <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Today's Schedule</h3>
+                                <p style="font-size:0.78rem;color:var(--color-text-muted);" id="todayDateLabel">—</p>
+                            </div>
+                            <button onclick="showAddSlotModal()" class="btn btn-primary btn-sm" style="font-size:0.75rem;">
+                                <i class="fas fa-plus"></i> Add Slot
+                            </button>
+                        </div>
+                        <div id="scheduleList" style="padding:0.5rem 0;">
+                            <div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);">
+                                <i class="fas fa-spinner fa-spin" style="font-size:1.2rem;margin-bottom:0.5rem;display:block;"></i>
+                                <p>Loading schedule...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Patients -->
+                    <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;">
+                        <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                            <div>
+                                <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Recent Patients</h3>
+                                <p style="font-size:0.78rem;color:var(--color-text-muted);">Patients who booked you</p>
+                            </div>
+                            <a href="patients.html" style="font-size:0.8rem;color:var(--c-500);font-weight:700;">View all →</a>
+                        </div>
+                        <div style="padding:0.5rem 0;" id="recentPatients">
+                            <div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);">
+                                <i class="fas fa-spinner fa-spin" style="font-size:1.2rem;margin-bottom:0.5rem;display:block;"></i>
+                                <p>Loading patients...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Appointments -->
+                <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:2rem;" class="animate-fadeInUp animate-delay-200">
+                    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Upcoming Appointments</h3>
+                            <p style="font-size:0.78rem;color:var(--color-text-muted);">Next 7 days</p>
+                        </div>
+<a href="doctor-appointments.html" style="font-size:0.8rem;color:var(--c-500);font-weight:700;">View all →</a>
+                    </div>
+                    <div id="upcomingAppointments">
+                        <div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);">
+                            <i class="fas fa-spinner fa-spin" style="font-size:1.2rem;margin-bottom:0.5rem;display:block;"></i>
+                            <p>Loading appointments...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Prescriptions -->
+                <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:2rem;" class="animate-fadeInUp animate-delay-200">
+                    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Recent Prescriptions</h3>
+                            <p style="font-size:0.78rem;color:var(--color-text-muted);">Latest medication prescriptions you issued</p>
+                        </div>
+                        <a href="medications.html" style="font-size:0.8rem;color:var(--c-500);font-weight:700;">View all →</a>
+                    </div>
+                    <div id="recentPrescriptions">
+                        <div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);">
+                            <i class="fas fa-spinner fa-spin" style="font-size:1.2rem;margin-bottom:0.5rem;display:block;"></i>
+                            <p>Loading prescriptions...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient Reviews -->
+                <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:2rem;" class="animate-fadeInUp animate-delay-200">
+                    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Patient Reviews</h3>
+                            <p style="font-size:0.78rem;color:var(--color-text-muted);">Latest feedback from your patients</p>
+                        </div>
+                        <a href="reviews.html" style="font-size:0.8rem;color:var(--c-500);font-weight:700;">View all →</a>
+                    </div>
+                    <div id="recentReviews">
+                        <div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);">
+                            <i class="fas fa-spinner fa-spin" style="font-size:1.2rem;margin-bottom:0.5rem;display:block;"></i>
+                            <p>Loading reviews...</p>
+                        </div>
+                    </div>
+                </div>
+
+<!-- Quick Navigation Links -->
+                <div class="animate-fadeInUp animate-delay-300">
+                    <h3 style="font-size:0.9rem;font-weight:700;color:var(--c-900);margin-bottom:1rem;">Quick Navigation</h3>
+                    <div class="quick-nav-grid">
+<a href="doctor-appointments.html" class="quick-link">
+                            <i class="fas fa-calendar" style="color:var(--c-500);"></i>
+                            <p>Appointments</p>
+                        </a>
+                        <a href="patients.html" class="quick-link">
+                            <i class="fas fa-users" style="color:var(--c-700);"></i>
+                            <p>Patients</p>
+                        </a>
+                        <a href="medications.html" class="quick-link">
+                            <i class="fas fa-prescription" style="color:#4f46e5;"></i>
+                            <p>Prescriptions</p>
+                        </a>
+
+                        <a href="notifications.html" class="quick-link">
+                            <i class="fas fa-bell" style="color:#d97706;"></i>
+                            <p>Notifications</p>
+                        </a>
+                        <a href="profile.html" class="quick-link">
+                            <i class="fas fa-user-circle" style="color:#4f46e5;"></i>
+                            <p>Profile</p>
+                        </a>
+                        <a href="medications.html" class="quick-link">
+                            <i class="fas fa-prescription" style="color:#ec4899;"></i>
+                            <p>Prescriptions</p>
+                        </a>
+                    </div>
+                </div>
+
+            </div><!-- /body -->
+        </main>
+    </div>
+
+    <!-- Add Schedule Slot Modal -->
+    <div id="addSlotModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Add Available Slot</h2>
+            <form id="addSlotForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Date</label>
+                    <input type="date" id="slotDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Time</label>
+                    <input type="time" id="slotTime" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Purpose/Notes</label>
+                    <input type="text" id="slotPurpose" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="General consultation">
+                </div>
+                <div id="slotError" class="hidden bg-red-50 text-red-700 px-3 py-2 rounded text-sm"></div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="hideAddSlotModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg">Cancel</button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-lg">Add Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script>
+        // Immediate redirect check BEFORE any other JS loads - prevents flash/blink
+        (function() {
+            const user = localStorage.getItem('cura_user');
+            const doctor = localStorage.getItem('cura_doctor');
+            const hospital = localStorage.getItem('cura_hospital');
+            const userRole = localStorage.getItem('cura_user_role');
+            
+            // If no user at all, redirect to login immediately
+            if (!user && !doctor && !hospital) {
+                window.location.replace('login.html');
+                return;
+            }
+            
+            // Check explicit role first to prevent cross-role redirect loops
+            if (userRole === 'PATIENT' && user) {
+                window.location.replace('patient-dashboard.html');
+                return;
+            }
+            if (userRole === 'HOSPITAL' && hospital) {
+                window.location.replace('hospitals.html');
+                return;
+            }
+            
+            // If doctor trying to access patient dashboard, redirect to doctor dashboard
+            // (this is the key fix - only allow DOCTOR role here)
+            if (!doctor || (userRole && userRole !== 'DOCTOR')) {
+                // Has user data but wrong role - redirect to appropriate dashboard
+                if (user) {
+                    window.location.replace('patient-dashboard.html');
+                } else if (hospital) {
+                    window.location.replace('hospitals.html');
+                } else {
+                    window.location.replace('login.html');
+                }
+                return;
+            }
+            
+            // If we have a doctor user, we stay on doctor dashboard - this is correct
+        })();
+    </script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Debug logging
+        function logDebug(msg, data) {
+            console.log('[DoctorDashboard] ' + msg, data || '');
+        }
+        
+        function logError(msg, error) {
+            console.error('[DoctorDashboard] ' + msg, error);
+        }
+
+        // Variables to hold doctor data
+        let doctor = null;
+        let doctorId = null;
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            logDebug('Initializing doctor dashboard');
+            
+            // Get doctor from storage
+            doctor = Storage.getDoctor();
+            doctorId = doctor?.id;
+            
+            logDebug('Doctor from storage', doctor);
+
+            // If no doctor in storage, redirect to login
+            if (!doctorId) {
+                logError('No doctor ID found in storage');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Try to get fresh data from API
+            try {
+                logDebug('Fetching fresh doctor data for ID:', doctorId);
+                const freshDoctor = await API.getDoctor(doctorId);
+                if (freshDoctor) {
+                    doctor = freshDoctor;
+                    // Update localStorage with fresh data
+                    Storage.setDoctor(doctor);
+                    logDebug('Doctor data updated from API');
+                }
+            } catch (e) {
+                logError('Could not fetch fresh doctor data, using cached data', e);
+                // Continue with cached data
+            }
+            
+            // Update UI with doctor info
+            if (doctor) {
+                document.getElementById('doctorGreeting').textContent  = 'Welcome, Dr. ' + (doctor.name || 'Doctor');
+                document.getElementById('doctorSpecialty').textContent = 'Specialty: ' + (doctor.specialization || 'General');
+                document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doctor.name || 'Doctor');
+                document.getElementById('sidebarDoctorSpec').textContent = doctor.specialization || 'General Physician';
+            }
+
+            // Date label
+            const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+            const todayDateLabel = document.getElementById('todayDateLabel');
+            if (todayDateLabel) {
+                todayDateLabel.textContent = new Date().toLocaleDateString('en-IN', opts);
+            }
+
+            // Set min date for slot picker
+            const slotDateInput = document.getElementById('slotDate');
+            if (slotDateInput) {
+                slotDateInput.min = new Date().toISOString().split('T')[0];
+            }
+
+            loadDashboardData();
+        });
+
+        async function loadDashboardData() {
+            logDebug('Loading dashboard data for doctor ID:', doctorId);
+            
+            if (!doctorId) {
+                UI.showError('Doctor ID not found. Please log in again.');
+                logError('No doctor ID available');
+                return;
+            }
+
+            // Show loading states
+            const sections = ['scheduleList', 'recentPatients', 'upcomingAppointments', 'recentPrescriptions'];
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-spinner fa-spin" style="font-size:1.2rem;margin-bottom:0.5rem;display:block;"></i><p>Loading...</p></div>';
+                }
+            });
+
+            try {
+                logDebug('Fetching appointments and patient data');
+                
+                // Load all data in parallel with better error handling
+                const [todayApts, allApts, patients, alerts, docAlerts, reviews] = await Promise.all([
+                    API.getTodayAppointmentsByDoctor(doctorId).catch(e => {
+                        logError('Failed to fetch today appointments', e);
+                        return [];
+                    }),
+                    API.getAppointmentsByDoctor(doctorId).catch(e => {
+                        logError('Failed to fetch upcoming appointments', e);
+                        return [];
+                    }),
+                    API.getPatientsByDoctor(doctorId).catch(e => {
+                        logError('Failed to fetch patients', e);
+                        return [];
+                    }),
+                    API.getAlerts().catch(e => {
+                        logError('Failed to fetch alerts', e);
+                        return [];
+                    }),
+                    API.getAlertsByDoctor(doctorId).catch(e => {
+                        logError('Failed to fetch doctor specific alerts', e);
+                        return [];
+                    }),
+                    API.getReviewsByDoctor(doctorId).catch(e => {
+                        logError('Failed to fetch reviews', e);
+                        return [];
+                    })
+                ]);
+
+                // Combine global alerts and doctor specific alerts
+                const allAlerts = [...alerts, ...docAlerts];
+
+                logDebug('Data fetched successfully', {
+                    todayAppointments: todayApts.length,
+                    allAppointments: allApts.length,
+                    patients: patients.length,
+                    alerts: allAlerts.length,
+                    reviews: reviews.length
+                });
+
+                // Stats calculations
+                const pending = allApts.filter(a => a.status === 'Pending').length;
+                const totalBooked = allApts.filter(a => a.status !== 'Cancelled' && a.status !== 'Available').length;
+                const confirmed = allApts.filter(a => a.status === 'Confirmed').length;
+                
+                // If API didn't return patients (e.g. they don't have this doctor as primary), extract from appointments
+                let displayPatients = patients;
+                if (!displayPatients || displayPatients.length === 0) {
+                    const patientMap = new Map();
+                    allApts.forEach(a => {
+                        if (a.patient && !patientMap.has(a.patient.id)) {
+                            patientMap.set(a.patient.id, a.patient);
+                        }
+                    });
+                    displayPatients = Array.from(patientMap.values());
+                }
+
+                logDebug('Stats calculated', { pending, totalBooked, confirmed, totalPatients: displayPatients.length });
+
+                // Update stats display
+                const totalBookedEl = document.getElementById('totalBooked');
+                const pendingEl = document.getElementById('pendingAppointments');
+                const confirmedEl = document.getElementById('confirmedAppointments');
+                const totalPatientsEl = document.getElementById('totalPatients');
+
+                if (totalBookedEl) totalBookedEl.textContent = totalBooked;
+                if (pendingEl) pendingEl.textContent = pending;
+                if (confirmedEl) confirmedEl.textContent = confirmed;
+                if (totalPatientsEl) totalPatientsEl.textContent = displayPatients.length;
+
+                // Alert badge
+                const activeAlerts = allAlerts.filter(a => a.status === 'Active');
+                if (activeAlerts.length > 0) {
+                    const badge = document.getElementById('alertBadge');
+                    if (badge) badge.style.display = 'block';
+                }
+
+                // Today's schedule
+                loadSchedule(todayApts);
+
+                // Load reviews
+                loadRecentReviews(reviews);
+
+                // Recent patients
+                loadRecentPatients(displayPatients);
+
+                // Upcoming appointments (next 7 days excluding today)
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                const upcoming = allApts.filter(a => {
+                    if (!a.appointmentDate) return false;
+                    const d = new Date(a.appointmentDate);
+                    const today = new Date();
+                    today.setHours(0,0,0,0);
+                    return d > today && d <= nextWeek && a.status !== 'Cancelled';
+                }).slice(0, 5);
+                loadUpcomingAppointments(upcoming);
+
+                // Recent prescriptions
+                loadRecentPrescriptions();
+
+                logDebug('Dashboard data loaded successfully');
+            } catch (err) {
+                logError('Dashboard load error:', err);
+                UI.showError('Failed to load dashboard data: ' + err.message);
+            }
+        }
+
+        function loadSchedule(appointments) {
+            const list = document.getElementById('scheduleList');
+            if (!list) return;
+
+            const booked = appointments.filter(a => a.status !== 'Available' && a.status !== 'Cancelled');
+            const available = appointments.filter(a => a.status === 'Available');
+
+            if (booked.length === 0 && available.length === 0) {
+                list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-calendar" style="font-size:1.5rem;margin-bottom:0.5rem;display:block;"></i><p>No appointments scheduled for today.</p></div>';
+                return;
+            }
+
+            let html = '';
+
+            // Booked appointments first
+            booked.forEach(apt => {
+                const statusClass = apt.status === 'Confirmed' ? 'status-scheduled' : apt.status === 'Pending' ? 'status-pending' : (apt.status === 'Completed' ? 'status-confirmed' : 'status-confirmed');
+                const isPending = apt.status === 'Pending';
+                const isConfirmed = apt.status === 'Confirmed';
+                
+                html += '<div class="schedule-row" style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;">' +
+                    '<div style="display:flex;align-items:center;gap:0.875rem;">' +
+                        '<div style="width:3rem;text-align:center;">' +
+                            '<p style="font-size:0.85rem;font-weight:800;color:var(--c-900);">' + (apt.appointmentTime ? apt.appointmentTime.substring(0,5) : '--:--') + '</p>' +
+                        '</div>' +
+                        '<div>' +
+                            '<p style="font-size:0.875rem;font-weight:600;color:var(--c-900);">' + (apt.patient ? apt.patient.fullName : (apt.patientName || 'Patient')) + '</p>' +
+                            '<p style="font-size:0.75rem;color:var(--color-text-muted);">' + (apt.purpose || 'Consultation') + '</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:0.75rem;">' +
+                        (isPending ? `<button onclick="updateAptStatus(${apt.id}, 'Confirmed')" class="btn btn-sm" style="background:var(--c-500);color:#fff;padding:0.25rem 0.5rem;font-size:0.7rem;">Confirm</button>` : '') +
+                        (isConfirmed ? `<button onclick="updateAptStatus(${apt.id}, 'Completed')" class="btn btn-sm" style="background:#16a34a;color:#fff;padding:0.25rem 0.5rem;font-size:0.7rem;">Complete</button>` : '') +
+                        '<span class="status-badge ' + statusClass + '">' + (apt.status || 'Scheduled') + '</span>' +
+                    '</div>' +
+                '</div>';
+            });
+
+            // Available slots
+            available.forEach(apt => {
+                html += '<div class="schedule-row" style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;background:#f0fdf4;">' +
+                    '<div style="display:flex;align-items:center;gap:0.875rem;">' +
+                        '<div style="width:3rem;text-align:center;">' +
+                            '<p style="font-size:0.85rem;font-weight:800;color:#16a34a;">' + (apt.appointmentTime ? apt.appointmentTime.substring(0,5) : '--:--') + '</p>' +
+                        '</div>' +
+                        '<div>' +
+                            '<p style="font-size:0.875rem;font-weight:600;color:#16a34a;">Available Slot</p>' +
+                            '<p style="font-size:0.75rem;color:var(--color-text-muted);">' + (apt.purpose || 'Open booking') + '</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<span class="status-badge status-confirmed" style="background:#dcfce7;color:#16a34a;">Open</span>' +
+                '</div>';
+            });
+
+            list.innerHTML = html;
+        }
+
+        function loadRecentPatients(patients) {
+            const list = document.getElementById('recentPatients');
+            if (!list) return;
+
+            if (!patients || patients.length === 0) {
+                list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-users" style="font-size:1.5rem;margin-bottom:0.5rem;display:block;"></i><p>No patients yet.</p></div>';
+                return;
+            }
+
+            list.innerHTML = patients.slice(0, 5).map(p => 
+                '<div class="schedule-row" style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;">' +
+                    '<div style="display:flex;align-items:center;gap:0.75rem;">' +
+                        '<div style="width:2.25rem;height:2.25rem;border-radius:50%;background:color-mix(in srgb,var(--c-50) 60%,#fff);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                            '<i class="fas fa-user" style="color:var(--c-500);font-size:0.85rem;"></i>' +
+                        '</div>' +
+                        '<div>' +
+                            '<p style="font-size:0.875rem;font-weight:600;color:var(--c-900);">' + (p.fullName || p.name || 'Patient') + '</p>' +
+                            '<p style="font-size:0.75rem;color:var(--color-text-muted);">' + (p.diagnosis || 'General Checkup') + (p.lastVisit ? ' &middot; Last visit: ' + p.lastVisit : '') + '</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<a href="patients.html?patient=' + p.id + '" style="font-size:0.75rem;color:var(--c-500);font-weight:600;">View</a>' +
+                '</div>'
+            ).join('');
+        }
+
+        function loadUpcomingAppointments(appointments) {
+            const container = document.getElementById('upcomingAppointments');
+            if (!container) return;
+
+            if (!appointments || appointments.length === 0) {
+                container.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-calendar-check" style="font-size:1.5rem;margin-bottom:0.5rem;display:block;"></i><p>No upcoming appointments.</p></div>';
+                return;
+            }
+
+            container.innerHTML = appointments.map(apt => {
+                const date = apt.appointmentDate ? new Date(apt.appointmentDate).toLocaleDateString('en-IN', { month:'short', day:'numeric' }) : 'TBD';
+                const statusClass = apt.status === 'Confirmed' ? 'status-scheduled' : apt.status === 'Pending' ? 'status-pending' : 'status-confirmed';
+                const typeIcon = '';
+                return '<div class="schedule-row" style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;">' +
+                    '<div style="display:flex;align-items:center;gap:0.875rem;">' +
+                        '<div style="width:3.5rem;text-align:center;background:var(--c-50);border-radius:var(--radius-md);padding:0.35rem 0;">' +
+                            '<p style="font-size:0.75rem;font-weight:700;color:var(--c-700);">' + date + '</p>' +
+                            '<p style="font-size:0.7rem;color:var(--color-text-muted);">' + (apt.appointmentTime ? apt.appointmentTime.substring(0,5) : '--:--') + '</p>' +
+                        '</div>' +
+                        '<div>' +
+                            '<p style="font-size:0.875rem;font-weight:600;color:var(--c-900);">' + (apt.patient ? apt.patient.fullName : (apt.patientName || 'Patient')) + typeIcon + '</p>' +
+                            '<p style="font-size:0.75rem;color:var(--color-text-muted);">' + (apt.purpose || 'Consultation') + '</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<span class="status-badge ' + statusClass + '">' + (apt.status || 'Scheduled') + '</span>' +
+                '</div>';
+            }).join('');
+        }
+
+async function loadRecentPrescriptions() {
+            const container = document.getElementById('recentPrescriptions');
+            if (!container) {
+                logDebug('Prescriptions container not found');
+                return;
+            }
+            if (!doctorId) {
+                logError('No doctor ID for prescriptions');
+                container.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-exclamation-circle" style="color:#dc2626;"></i><p>Doctor not logged in.</p></div>';
+                return;
+            }
+            
+            try {
+                logDebug('Fetching prescriptions for doctor:', doctorId);
+                const prescriptions = await API.getPrescriptionsByDoctor(doctorId);
+                logDebug('Prescriptions fetched:', prescriptions?.length);
+                
+                if (!prescriptions || prescriptions.length === 0) {
+                    container.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-prescription" style="font-size:1.5rem;margin-bottom:0.5rem;display:block;"></i><p>No prescriptions issued yet.</p></div>';
+                    return;
+                }
+                container.innerHTML = prescriptions.slice(0, 5).map(p => {
+                    return '<div class="schedule-row" style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;">' +
+                        '<div style="display:flex;align-items:center;gap:0.875rem;">' +
+                            '<div style="width:2.25rem;height:2.25rem;border-radius:50%;background:#e0e7ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                                '<i class="fas fa-pills" style="color:#4f46e5;font-size:0.85rem;"></i>' +
+                            '</div>' +
+                            '<div>' +
+                                '<p style="font-size:0.875rem;font-weight:600;color:var(--c-900);">' + (p.medication?.name || 'Medication') + '</p>' +
+                                '<p style="font-size:0.75rem;color:var(--color-text-muted);">' + (p.patient?.fullName || 'Patient') + ' · ' + (p.dosage || '-') + ' · ' + (p.frequency || '-') + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<span class="status-badge ' + (p.active ? 'status-confirmed' : 'status-cancelled') + '" style="font-size:0.65rem;">' + (p.active ? 'Active' : 'Inactive') + '</span>' +
+                    '</div>';
+                }).join('');
+            } catch (e) {
+                logError('Failed to load prescriptions', e);
+                container.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-exclamation-circle" style="color:#dc2626;"></i><p>Failed to load prescriptions.</p></div>';
+            }
+        }
+
+        function loadRecentReviews(reviews) {
+            const container = document.getElementById('recentReviews');
+            if (!container) return;
+
+            if (!reviews || reviews.length === 0) {
+                container.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-star" style="font-size:1.5rem;margin-bottom:0.5rem;display:block;"></i><p>No reviews yet.</p></div>';
+                return;
+            }
+
+            container.innerHTML = reviews.slice(0, 3).map(r => {
+                const stars = Array(5).fill(0).map((_, i) => 
+                    `<i class="${i < r.rating ? 'fas' : 'far'} fa-star" style="color:#f59e0b;font-size:0.75rem;"></i>`
+                ).join('');
+
+                return '<div class="schedule-row" style="padding:1rem 1.5rem;border-bottom:1px solid var(--color-border);">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem;">' +
+                        '<div>' +
+                            '<p style="font-size:0.875rem;font-weight:700;color:var(--c-900);">' + (r.patient?.fullName || r.patientName || 'Patient') + '</p>' +
+                            '<div style="display:flex;gap:0.1rem;">' + stars + '</div>' +
+                        '</div>' +
+                        '<span style="font-size:0.7rem;color:var(--color-text-muted);">' + UI.formatDate(r.createdAt) + '</span>' +
+                    '</div>' +
+                    '<p style="font-size:0.8rem;color:var(--c-700);line-height:1.4;">' + r.comment + '</p>' +
+                '</div>';
+            }).join('');
+        }
+
+        async function updateAptStatus(aptId, newStatus) {
+            try {
+                await API.updateAppointment(aptId, { status: newStatus });
+                UI.showSuccess(`Appointment marked as ${newStatus}`);
+                loadDashboardData();
+            } catch (err) {
+                UI.showError('Failed to update status');
+            }
+        }
+
+        // ─── Add Schedule Slot ─────────────────────────────────────────────────
+        function showAddSlotModal() {
+            document.getElementById('addSlotModal').classList.remove('hidden');
+            document.getElementById('slotError').classList.add('hidden');
+        }
+
+        function hideAddSlotModal() {
+            document.getElementById('addSlotModal').classList.add('hidden');
+        }
+
+        document.getElementById('addSlotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById('slotError');
+            errorEl.classList.add('hidden');
+
+            const data = {
+                doctorId: doctorId,
+                appointmentDate: document.getElementById('slotDate').value,
+                appointmentTime: document.getElementById('slotTime').value + ':00',
+                consultationType: 'Offline',
+                purpose: document.getElementById('slotPurpose').value || 'Available slot',
+                status: 'Available'
+            };
+
+            try {
+                await API.createAppointment(data);
+                UI.showSuccess('Slot added successfully!');
+                hideAddSlotModal();
+                document.getElementById('addSlotForm').reset();
+                loadDashboardData();
+            } catch (err) {
+                errorEl.textContent = err.message || 'Failed to add slot.';
+                errorEl.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+

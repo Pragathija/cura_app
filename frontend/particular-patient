@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <aside class="w-64 bg-white shadow-lg">...</aside>
+        <main class="flex-1 p-6">
+            <div id="patientDetail" class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6"></div>
+        </main>
+    </div>
+    <script src="js/api.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientId = urlParams.get('id');
+
+        async function loadPatient() {
+            const res = await fetch(`${API_BASE}/patients/${patientId}`);
+            const patient = await res.json();
+            const container = document.getElementById('patientDetail');
+            container.innerHTML = `
+                <div class="flex items-center gap-6">
+                    <img src="${patient.profileImage || 'https://randomuser.me/api/portraits/lego/1.jpg'}" class="w-28 h-28 rounded-full border">
+                    <div>
+                        <h2 class="text-2xl font-bold">${patient.fullName}</h2>
+                        <p>Age: ${patient.age}</p>
+                        <p>Disease: ${patient.diagnosis}</p>
+                        <p class="${patient.condition==='Critical'?'text-red-600':'text-green-600'} font-bold">Condition: ${patient.condition}</p>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <h3 class="text-lg font-semibold">Medical Records</h3>
+                    <ul class="list-disc ml-6">${patient.records?.map(r => `<li>${r}</li>`).join('')}</ul>
+                </div>
+                <a href="patients-profiles.html" class="mt-6 inline-block text-cura-600 hover:underline">← Back to Patients</a>
+            `;
+        }
+        loadPatient();
+    </script>
+</body>
+</html>

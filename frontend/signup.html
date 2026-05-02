@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your Cura Healthcare account to start managing your health smarter.">
+    <title>Sign Up — Cura Healthcare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        .role-option {
+            display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+            padding:1rem;border:2px solid var(--color-border);border-radius:var(--radius-lg);
+            transition:all .2s;background:#fff;
+        }
+        .role-option:hover { border-color:var(--c-500); }
+        .role-option.active { border-color:var(--c-500);background:color-mix(in srgb,var(--c-50) 40%,#fff); }
+        .role-option i { font-size:1.5rem;color:var(--color-text-muted); }
+        .role-option.active i { color:var(--c-500); }
+        .role-option span { font-size:0.875rem;font-weight:600;color:var(--c-900); }
+    </style>
+</head>
+<body>
+    <div class="auth-layout">
+        <!-- Left Panel -->
+        <div class="auth-panel-left">
+            <div style="position:relative;z-index:2;max-width:26rem;">
+                <div class="auth-logo-mark">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1 class="auth-tagline">Join thousands of<br>people managing<br>their health smarter.</h1>
+                <p class="auth-sub">Create a free account and unlock a full suite of healthcare tools built to keep you and your loved ones healthy.</p>
+                <div style="margin-top:2.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <span style="width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c-200);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-check" style="font-size:0.65rem;color:var(--c-900);"></i>
+                        </span>
+                        <span style="font-size:0.875rem;color:rgba(255,255,255,0.75);">Free to join — no credit card required</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <span style="width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c-200);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-check" style="font-size:0.65rem;color:var(--c-900);"></i>
+                        </span>
+                        <span style="font-size:0.875rem;color:rgba(255,255,255,0.75);">Full access to appointments & records</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <span style="width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c-200);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-check" style="font-size:0.65rem;color:var(--c-900);"></i>
+                        </span>
+                        <span style="font-size:0.875rem;color:rgba(255,255,255,0.75);">Your data stays private & encrypted</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <span style="width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c-200);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-check" style="font-size:0.65rem;color:var(--c-900);"></i>
+                        </span>
+                        <span style="font-size:0.875rem;color:rgba(255,255,255,0.75);">24/7 emergency access & support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="auth-panel-right" style="align-items:flex-start;padding-top:2.5rem;padding-bottom:2.5rem;">
+            <div class="auth-form-box animate-fadeIn">
+                <!-- Logo -->
+                <a href="index.html" class="cura-logo" style="font-size:1.25rem;margin-bottom:1.75rem;display:inline-flex;">
+                    <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;">
+                        <i class="fas fa-heartbeat"></i>
+                    </span>
+                    Cura<span class="logo-dot"></span>
+                </a>
+
+                <h2 style="font-size:1.65rem;font-weight:800;color:var(--c-900);letter-spacing:-0.025em;margin-bottom:0.4rem;">Create your account</h2>
+                <p style="color:var(--color-text-muted);font-size:0.9rem;margin-bottom:1.75rem;">Start your health journey with Cura today</p>
+
+                <!-- Role Selection -->
+                <div style="margin-bottom:1rem;">
+                    <label class="form-label">I am registering as</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <label id="rolePatientLabel" style="cursor:pointer;">
+                            <input type="radio" name="userRole" value="PATIENT" checked style="display:none;">
+                            <div class="role-option active" id="rolePatient">
+                                <i class="fas fa-user"></i>
+                                <span>Patient</span>
+                            </div>
+                        </label>
+                        <label id="roleHospitalLabel" style="cursor:pointer;">
+                            <input type="radio" name="userRole" value="HOSPITAL" style="display:none;">
+                            <div class="role-option" id="roleHospital">
+                                <i class="fas fa-hospital"></i>
+                                <span>Hospital / Clinic</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Patient Registration Link -->
+                <div id="patientSection">
+                    <p style="color:var(--color-text-muted);font-size:0.875rem;margin-bottom:1rem;">
+                        Patients can register with full bio-data and receive an auto-generated Patient ID for login.
+                    </p>
+                    <a href="patient-registration.html" class="btn btn-primary" style="width:100%;padding:0.875rem;font-size:0.95rem;text-align:center;display:block;text-decoration:none;">
+                        <i class="fas fa-user-plus" style="margin-right:0.5rem;"></i>Register as Patient
+                    </a>
+                </div>
+
+                <!-- Hospital Registration Link -->
+                <div id="hospitalSection" style="display:none;">
+                    <p style="color:var(--color-text-muted);font-size:0.875rem;margin-bottom:1rem;">
+                        Hospitals and clinics can register with all details and receive an auto-generated Hospital ID.
+                    </p>
+                    <a href="hospital-registration.html" class="btn btn-primary" style="width:100%;padding:0.875rem;font-size:0.95rem;text-align:center;display:block;text-decoration:none;">
+                        <i class="fas fa-hospital" style="margin-right:0.5rem;"></i>Register Hospital / Clinic
+                    </a>
+                </div>
+
+                <div class="auth-divider" style="margin-top:1.5rem;margin-bottom:1.5rem;">
+                    <span>or</span>
+                </div>
+
+                <p style="text-align:center;font-size:0.875rem;color:var(--color-text-muted);">
+                    Already have an account?
+                    <a href="login.html" style="color:var(--c-500);font-weight:700;">Sign in</a>
+                </p>
+
+                <div style="margin-top:1.5rem;padding:1rem;background:var(--color-bg);border-radius:var(--radius-lg);border:1px solid var(--color-border);">
+                    <p style="font-size:0.8rem;color:var(--color-text-muted);text-align:center;">
+                        <i class="fas fa-info-circle" style="margin-right:0.3rem;color:var(--c-500);"></i>
+                        Doctors are added by their registered hospitals. <a href="doctor-login.html" style="color:var(--c-500);font-weight:600;">Doctor Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (Storage.isAuthenticated()) {
+                Storage.navigateToDashboard();
+            }
+        });
+        
+        // Role selection visual toggle
+        document.querySelectorAll('input[name="userRole"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('rolePatient').classList.toggle('active', this.value === 'PATIENT');
+                document.getElementById('roleHospital').classList.toggle('active', this.value === 'HOSPITAL');
+                document.getElementById('patientSection').style.display = this.value === 'PATIENT' ? 'block' : 'none';
+                document.getElementById('hospitalSection').style.display = this.value === 'HOSPITAL' ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
+

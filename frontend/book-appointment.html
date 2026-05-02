@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Appointment — Cura</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<style>body{background:var(--color-bg);}</style>
+</head>
+<body>
+<nav class="navbar-glass no-print">
+<div style="max-width:900px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;gap:1rem;">
+<a href="dashboard.html" class="btn btn-ghost btn-sm" style="color:var(--color-text-muted);"><i class="fas fa-arrow-left"></i></a>
+<a href="dashboard.html" class="cura-logo" style="font-size:1.15rem;"><span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;"><i class="fas fa-heartbeat"></i></span>Cura<span class="logo-dot"></span></a>
+<div style="margin-left:auto;display:flex;align-items:center;gap:0.75rem;">
+<div id="step1Indicator" style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;font-weight:600;color:var(--c-500);"><span style="width:1.4rem;height:1.4rem;border-radius:50%;background:var(--c-500);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.65rem;">1</span>Filters</div>
+<i class="fas fa-chevron-right" style="font-size:0.6rem;color:var(--color-border);"></i>
+<div id="step2Indicator" style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;font-weight:600;color:var(--color-text-muted);"><span style="width:1.4rem;height:1.4rem;border-radius:50%;background:var(--color-border);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.65rem;">2</span>Doctor</div>
+<i class="fas fa-chevron-right" style="font-size:0.6rem;color:var(--color-border);"></i>
+<div id="step3Indicator" style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;font-weight:600;color:var(--color-text-muted);"><span style="width:1.4rem;height:1.4rem;border-radius:50%;background:var(--color-border);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.65rem;">3</span>Confirm</div>
+</div>
+</div>
+</nav>
+
+<div style="max-width:900px;margin:0 auto;padding:2rem 1.5rem;">
+
+<!-- STEP 1: Filters -->
+<div id="step1">
+<h1 style="font-size:1.5rem;font-weight:800;color:var(--c-900);margin-bottom:0.4rem;">Find an Available Doctor</h1>
+<p style="color:var(--color-text-muted);font-size:0.9rem;margin-bottom:1.5rem;">Choose hospital, speciality, date and preferred time</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+<div>
+<label class="form-label" for="aptHospital">Hospital</label>
+<select id="aptHospital" class="form-control" style="cursor:pointer;margin-bottom:1.25rem;">
+<option value="all">All Hospitals</option>
+</select>
+<label class="form-label" for="aptSpecialty">Specialty</label>
+<select id="aptSpecialty" class="form-control" style="cursor:pointer;margin-bottom:1.25rem;">
+<option value="all">All Specialties</option>
+<option value="Cardiology">Cardiology</option>
+<option value="Neurology">Neurology</option>
+<option value="General">General</option>
+<option value="Pediatrics">Pediatrics</option>
+<option value="Orthopedics">Orthopedics</option>
+<option value="Dermatology">Dermatology</option>
+<option value="Gynecology">Gynecology</option>
+<option value="Ophthalmology">Ophthalmology</option>
+</select>
+<label class="form-label" for="aptDate">Appointment Date</label>
+<div class="input-icon-wrapper" style="margin-bottom:1.25rem;"><i class="fas fa-calendar input-icon"></i><input type="date" id="aptDate" class="form-control" required></div>
+<label class="form-label" for="aptTime">Preferred Time</label>
+<div class="input-icon-wrapper"><i class="fas fa-clock input-icon"></i><input type="time" id="aptTime" class="form-control" required></div>
+</div>
+<div>
+<div style="background:color-mix(in srgb,var(--c-50) 25%,#fff);border:1.5px solid var(--color-border);border-radius:var(--radius-xl);padding:1.25rem;">
+<h3 style="font-size:0.9rem;font-weight:700;color:var(--c-900);margin-bottom:0.75rem;"><i class="fas fa-lightbulb" style="color:var(--c-500);margin-right:0.4rem;"></i>How it works</h3>
+<ul style="font-size:0.82rem;color:var(--color-text-muted);line-height:1.7;list-style:none;padding:0;">
+<li><b style="color:var(--c-500);">1.</b> Pick the hospital and department you need</li>
+<li><b style="color:var(--c-500);">2.</b> Select a convenient date &amp; time</li>
+<li><b style="color:var(--c-500);">3.</b> We show only doctors with open slots</li>
+<li><b style="color:var(--c-500);">4.</b> Choose your preferred doctor &amp; confirm</li>
+</ul>
+</div>
+</div>
+</div>
+<div id="searchError" class="alert alert-danger" style="display:none;margin-bottom:1rem;"></div>
+<button onclick="searchDoctors()" id="searchDoctorsBtn" class="btn btn-primary" style="width:100%;"><i class="fas fa-search"></i> Find Available Doctors</button>
+</div>
+
+<!-- STEP 2: Doctor Selection -->
+<div id="step2" style="display:none;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+<div>
+<h2 style="font-size:1.35rem;font-weight:800;color:var(--c-900);">Available Doctors</h2>
+<p style="font-size:0.82rem;color:var(--color-text-muted);">Showing doctors with open slots on <b id="resultsDate">—</b> at <b id="resultsTime">—</b></p>
+</div>
+<button onclick="goToStep(1)" style="background:none;border:none;color:var(--c-500);font-size:0.8rem;font-weight:600;cursor:pointer;">Change filters</button>
+</div>
+<div id="doctorList" style="display:flex;flex-direction:column;gap:0.875rem;"></div>
+</div>
+
+<!-- STEP 3: Review & Confirm -->
+<div id="step3" style="display:none;">
+<h2 style="font-size:1.35rem;font-weight:800;color:var(--c-900);margin-bottom:1.5rem;">Review &amp; Confirm</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+<!-- Patient Details -->
+<div style="background:#fff;border:1.5px solid var(--color-border);border-radius:var(--radius-xl);overflow:hidden;">
+<div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);background:color-mix(in srgb,var(--c-50) 25%,#fff);"><h3 style="font-size:0.9rem;font-weight:700;color:var(--c-900);"><i class="fas fa-user" style="color:var(--c-500);margin-right:0.4rem;"></i>Patient Details</h3></div>
+<div style="padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1rem;" id="patientDetailsBox">
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">NAME</span><span id="patientName" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">AGE</span><span id="patientAge" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">GENDER</span><span id="patientGender" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">BLOOD GROUP</span><span id="patientBlood" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">CONTACT</span><span id="patientContact" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+</div>
+</div>
+<!-- Appointment Summary -->
+<div style="background:#fff;border:1.5px solid var(--color-border);border-radius:var(--radius-xl);overflow:hidden;">
+<div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);background:color-mix(in srgb,var(--c-50) 25%,#fff);"><h3 style="font-size:0.9rem;font-weight:700;color:var(--c-900);"><i class="fas fa-calendar-check" style="color:var(--c-500);margin-right:0.4rem;"></i>Appointment Summary</h3></div>
+<div style="padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1rem;">
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">DOCTOR</span><span id="confirmDoctor" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">SPECIALTY</span><span id="confirmSpec" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">DATE &amp; TIME</span><span id="confirmDateTime" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px dashed var(--color-border);"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">HOSPITAL</span><span id="confirmHospital" style="font-size:0.9rem;font-weight:700;color:var(--c-900);">—</span></div>
+<div style="display:flex;justify-content:space-between;"><span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;">REASON</span><span id="confirmReason" style="font-size:0.9rem;font-weight:700;color:var(--c-900);text-align:right;max-width:60%;">—</span></div>
+</div>
+</div>
+</div>
+<div class="form-group" style="margin-top:1.5rem;margin-bottom:1.25rem;">
+<label class="form-label" for="aptReason">Reason for Visit <small style="font-weight:400;color:var(--color-text-muted);">(optional)</small></label>
+<div class="input-icon-wrapper"><i class="fas fa-notes-medical input-icon"></i><input type="text" id="aptReason" class="form-control" placeholder="e.g. Routine check-up, chest pain…"></div>
+</div>
+<div id="bookingError" class="alert alert-danger" style="display:none;margin-bottom:1rem;"></div>
+<div id="bookingSuccess" class="alert alert-success" style="display:none;margin-bottom:1rem;"></div>
+<div style="display:flex;gap:0.875rem;">
+<button onclick="goToStep(2)" class="btn btn-ghost" style="flex:1;border:1.5px solid var(--color-border);"><i class="fas fa-arrow-left"></i> Back</button>
+<button onclick="confirmBooking()" id="confirmBtn" class="btn btn-primary" style="flex:2;"><i class="fas fa-calendar-check"></i> Confirm Booking</button>
+</div>
+</div>
+
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+const dateInput=document.getElementById('aptDate');
+if(dateInput)dateInput.min=new Date().toISOString().split('T')[0];
+let selectedDoctorObj=null,filteredDoctors=[],selectedDate=null,selectedTime=null,selectedSpecialty='all',selectedHospital='all';
+const indicators={1:document.getElementById('step1Indicator'),2:document.getElementById('step2Indicator'),3:document.getElementById('step3Indicator')};
+
+// Populate hospital dropdown on load
+(async function populateHospitals() {
+    try {
+        const hospitals = await API.getHospitals();
+        const select = document.getElementById('aptHospital');
+        
+// Get hospital from URL params if passed from hospitals.html
+        const urlParams = new URLSearchParams(window.location.search);
+        // Support both 'hospital' and 'hospitalId' parameter names for backward compatibility
+        const selectedHospitalId = urlParams.get('hospital') || urlParams.get('hospitalId');
+        const selectedHospitalName = urlParams.get('hospitalName');
+        
+        if (hospitals && hospitals.length) {
+            hospitals.forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h.name;
+                opt.textContent = h.name;
+                // If this hospital was selected from hospitals.html, pre-select it
+                if (selectedHospitalId && (h.id == selectedHospitalId || h.name === selectedHospitalName)) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+        }
+        
+        // If hospital name was passed, also set the dropdown value directly
+        if (selectedHospitalName) {
+            select.value = decodeURIComponent(selectedHospitalName);
+        }
+    } catch(e) { console.error('Failed to load hospitals', e); }
+})();
+
+function goToStep(n){
+    [1,2,3].forEach(i=>{
+        document.getElementById('step'+i).style.display=i===n?'block':'none';
+        const ind=indicators[i],dot=ind.querySelector('span');
+        if(i<n){dot.style.background='#16a34a';ind.style.color='#16a34a';dot.innerHTML='<i class="fas fa-check" style="font-size:0.55rem;"></i>';}
+        else if(i===n){dot.style.background='var(--c-500)';ind.style.color='var(--c-500)';dot.textContent=i;}
+        else{dot.style.background='var(--color-border)';ind.style.color='var(--color-text-muted)';dot.textContent=i;}
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function searchDoctors(){
+    const spec=document.getElementById('aptSpecialty').value,
+          hospital=document.getElementById('aptHospital').value,
+          date=document.getElementById('aptDate').value,
+          time=document.getElementById('aptTime').value,
+          errEl=document.getElementById('searchError'),
+          btn=document.getElementById('searchDoctorsBtn');
+    errEl.style.display='none';
+    if(!date||!time){errEl.innerHTML='<i class="fas fa-exclamation-circle"></i> Please select both date and time.';errEl.style.display='flex';return;}
+    selectedSpecialty=spec;
+    selectedHospital=hospital;
+    selectedDate=date;
+    selectedTime=time;
+    btn.disabled=true;
+    btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Searching…';
+    try{
+        const doctors=await API.getAvailableDoctors(spec,date,time,hospital);
+        filteredDoctors=doctors||[];
+        renderDoctorList(filteredDoctors);
+        document.getElementById('resultsDate').textContent=date;
+        document.getElementById('resultsTime').textContent=time;
+        goToStep(2);
+    }catch(err){
+        console.error('Search failed:',err);
+        errEl.innerHTML='<i class="fas fa-exclamation-circle"></i> '+(err.message||'Failed to search doctors.');
+        errEl.style.display='flex';
+    }finally{
+        btn.disabled=false;
+        btn.innerHTML='<i class="fas fa-search"></i> Find Available Doctors';
+    }
+}
+
+function renderDoctorList(doctors){
+    const list=document.getElementById('doctorList');
+    if(!doctors||doctors.length===0){
+        list.innerHTML='<div class="empty-state"><i class="fas fa-user-md"></i><p>No doctors available for the selected filters.</p><button onclick="goToStep(1)" class="btn btn-primary btn-sm" style="margin-top:1rem;">Adjust Filters</button></div>';
+        return;
+    }
+    const specIcons={'General':'fa-stethoscope','Cardiology':'fa-heart','Neurology':'fa-brain','Pediatrics':'fa-baby','Orthopedics':'fa-bone','Dermatology':'fa-allergies','Gynecology':'fa-female','Ophthalmology':'fa-eye'};
+    const specColors={'General':'#16a34a','Cardiology':'#dc2626','Neurology':'#7c3aed','Pediatrics':'#d97706','Orthopedics':'#8b5cf6','Dermatology':'#f59e0b','Gynecology':'#ec4899','Ophthalmology':'#06b6d4'};
+    list.innerHTML=doctors.map(doc=>{
+        const spec=doc.specialization||'General';
+        const icon=specIcons[spec]||'fa-user-md';
+        const color=specColors[spec]||'var(--c-500)';
+        const name=doc.name||'Dr. Unknown';
+        const hospital=doc.hospital||'General Hospital';
+        const qual=doc.qualification||'';
+        const exp=doc.experienceYears!=null?doc.experienceYears+' yrs exp':'N/A';
+        const loc=doc.location||'';
+        const phone=doc.phone||'';
+        const email=doc.email||'';
+        return '<div class="doctor-card" data-id="'+doc.id+'" onclick="selectDoctor(this)" style="background:#fff;border:1.5px solid var(--color-border);border-radius:var(--radius-xl);padding:1.25rem;cursor:pointer;display:flex;align-items:flex-start;gap:1rem;transition:all .2s;">'
+            +'<div style="width:3rem;height:3rem;border-radius:50%;background:linear-gradient(135deg,'+color+',#666);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:1.25rem;">'
+            +'<i class="fas '+icon+'"></i></div>'
+            +'<div style="flex:1;min-width:0;">'
+            +'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">'
+            +'<div><h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">'+name+'</h3><p style="font-size:0.8rem;color:'+color+';font-weight:600;">'+spec+' · '+hospital+'</p></div>'
+            +'<div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.4rem;font-size:0.75rem;color:var(--color-text-muted);">'
+            +(qual?'<span><i class="fas fa-graduation-cap"></i> '+qual+'</span>':'')
+            +'<span><i class="fas fa-briefcase"></i> '+exp+'</span>'
+            +(loc?'<span><i class="fas fa-map-marker-alt"></i> '+loc+'</span>':'')
+            +(phone?'<span><i class="fas fa-phone"></i> '+phone+'</span>':'')
+            +(email?'<span><i class="fas fa-envelope"></i> '+email+'</span>':'')
+            +'</div>'
+            +'<p style="font-size:0.78rem;color:var(--color-text-muted);margin-top:0.3rem;">Doctor ID: <strong>'+(doc.doctorId||'N/A')+'</strong> · Available</p></div>'
+            +'<i class="fas fa-chevron-right" style="color:var(--color-border);font-size:0.75rem;flex-shrink:0;margin-top:1.5rem;"></i></div>';
+    }).join('');
+}
+
+function selectDoctor(card){
+    const docId=parseInt(card.dataset.id);
+    selectedDoctorObj=filteredDoctors.find(d=>d.id===docId);
+    document.querySelectorAll('.doctor-card').forEach(c=>{
+        c.style.borderColor='var(--color-border)';
+        c.style.background='#fff';
+        c.style.boxShadow='none';
+    });
+    card.style.borderColor='var(--c-500)';
+    card.style.background='color-mix(in srgb,var(--c-50) 30%,#fff)';
+    card.style.boxShadow='0 0 0 3px color-mix(in srgb,var(--c-500) 15%,transparent)';
+    setTimeout(()=>goToStep(3),250);
+}
+
+function loadPatientDetails() {
+    const user = Storage.getUser();
+    // First try to use localStorage data
+    if (user) {
+        document.getElementById('patientName').textContent = user.fullName || user.name || '—';
+        document.getElementById('patientAge').textContent = user.age || '—';
+        document.getElementById('patientGender').textContent = user.gender || '—';
+        document.getElementById('patientBlood').textContent = user.bloodGroup || '—';
+        document.getElementById('patientContact').textContent = user.contactNumber || user.phone || '—';
+        
+        // If user data is incomplete, fetch from API for latest database data
+        if (user.id && (!user.fullName || !user.email || !user.contactNumber)) {
+            fetchPatientDataFromAPI(user.id);
+        }
+    }
+}
+
+async function fetchPatientDataFromAPI(patientId) {
+    try {
+        const patientData = await API.getPatient(patientId);
+        if (patientData) {
+            // Update display with fresh patient data from database
+            document.getElementById('patientName').textContent = patientData.fullName || patientData.name || '—';
+            document.getElementById('patientAge').textContent = patientData.age || '—';
+            document.getElementById('patientGender').textContent = patientData.gender || '—';
+            document.getElementById('patientBlood').textContent = patientData.bloodGroup || '—';
+            document.getElementById('patientContact').textContent = patientData.contactNumber || patientData.phone || '—';
+            
+            // Update localStorage with fresh data
+            const user = Storage.getUser();
+            if (user) {
+                const updatedUser = { ...user, ...patientData };
+                Storage.setUser(updatedUser);
+            }
+        }
+    } catch (err) {
+        console.error('Failed to fetch patient data from API:', err);
+        // Keep using localStorage data if API fetch fails
+    }
+}
+
+function confirmBooking(){
+    const btn=document.getElementById('confirmBtn'),errEl=document.getElementById('bookingError'),sucEl=document.getElementById('bookingSuccess');
+    errEl.style.display='none';
+    sucEl.style.display='none';
+    if(!selectedDoctorObj){errEl.innerHTML='<i class="fas fa-exclamation-circle"></i> Please select a doctor.';errEl.style.display='flex';return;}
+    btn.disabled=true;
+    btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Booking…';
+    const user=Storage.getUser();
+    const payload={doctor:{id:selectedDoctorObj.id},appointmentDate:selectedDate,appointmentTime:selectedTime+':00',purpose:document.getElementById('aptReason').value||'Consultation',consultationType:'Offline',status:'Pending'};
+    if(user&&user.id){payload.patient={id:user.id};}
+    API.bookAppointment(payload).then(()=>{
+        if(user){
+            user.assignedDoctor={doctorId:selectedDoctorObj.doctorId,doctorName:selectedDoctorObj.name,specialization:selectedDoctorObj.specialization,hospital:selectedDoctorObj.hospital};
+            Storage.setUser(user);
+        }
+        sucEl.innerHTML='<i class="fas fa-check-circle"></i> <b>Appointment booked!</b> You are now a patient of Dr. '+selectedDoctorObj.name+'.';
+        sucEl.style.display='flex';
+        btn.innerHTML='<i class="fas fa-check"></i> Booked!';
+        setTimeout(()=>window.location.href='patient-appointments.html',2500);
+    }).catch(err=>{
+        errEl.innerHTML='<i class="fas fa-exclamation-circle"></i> '+(err.message||'Booking failed.');
+        errEl.style.display='flex';
+        btn.disabled=false;
+        btn.innerHTML='<i class="fas fa-calendar-check"></i> Confirm Booking';
+    });
+}
+
+const _origGoToStep=goToStep;
+goToStep=function(n){
+    _origGoToStep(n);
+    if(n===3&&selectedDoctorObj){
+        loadPatientDetails();
+        document.getElementById('confirmDoctor').textContent=selectedDoctorObj.name||'—';
+        document.getElementById('confirmSpec').textContent=selectedDoctorObj.specialization||'—';
+        document.getElementById('confirmDateTime').textContent=(selectedDate||'—')+' at '+(selectedTime||'—');
+        document.getElementById('confirmHospital').textContent=selectedDoctorObj.hospital||'—';
+        document.getElementById('confirmReason').textContent=document.getElementById('aptReason').value||'Not specified';
+    }
+};
+</script>
+</body>
+</html>
+

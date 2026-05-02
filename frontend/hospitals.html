@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cura Partner Hospitals — Find top hospitals and clinics near you.">
+    <title>Hospitals — Cura Healthcare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+
+    <nav class="navbar-glass no-print">
+        <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:1rem;">
+                <a href="index.html" class="btn btn-ghost btn-sm" id="backBtn" style="padding:0.45rem 0.75rem;color:var(--color-text-muted);">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <a href="index.html" class="cura-logo" id="logoLink" style="font-size:1.15rem;">
+                    <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;"><i class="fas fa-heartbeat"></i></span>
+                    Cura<span class="logo-dot"></span>
+                </a>
+            </div>
+
+            <!-- Patient Nav Links (Hidden by default) -->
+            <div id="patientNavLinks" style="display:none;align-items:center;gap:0.25rem;">
+                <a href="patient-dashboard.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-home" style="margin-right:0.3rem;"></i>Home
+                </a>
+                <a href="patient-appointments.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-calendar" style="margin-right:0.3rem;"></i>Appointments
+                </a>
+                <a href="hospitals.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;background:color-mix(in srgb,var(--c-500) 10%,#fff);color:var(--c-700);">
+                    <i class="fas fa-hospital" style="margin-right:0.3rem;"></i>Hospitals
+                </a>
+                <a href="medications.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-pills" style="margin-right:0.3rem;"></i>Medications
+                </a>
+                <a href="reviews.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-star" style="margin-right:0.3rem;"></i>Reviews
+                </a>
+                <a href="patient-profile.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-user-circle" style="margin-right:0.3rem;"></i>Profile
+                </a>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:1rem;">
+                <!-- Auth Buttons (Public) -->
+                <div id="authButtons" style="display:flex;align-items:center;gap:0.5rem;">
+                    <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+                </div>
+
+                <!-- User Profile (Hidden by default) -->
+                <div id="userProfile" style="display:none;align-items:center;gap:0.625rem;">
+                    <div style="text-align:right;margin-right:0.25rem;">
+                        <p id="navUserName" style="font-size:0.8rem;font-weight:700;color:var(--c-900);">Patient</p>
+                        <p style="font-size:0.7rem;color:var(--color-text-muted);">Patient Account</p>
+                    </div>
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;color:var(--c-700);" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="navAlertBadge" style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-danger);border-radius:50%;display:none;border:1.5px solid #fff;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Section -->
+    <div style="background:#fff;border-bottom:1px solid var(--color-border);padding:1.5rem 0;" class="no-print">
+        <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+            <div style="position:relative;max-width:600px;margin:0 auto;">
+                <i class="fas fa-search" style="position:absolute;left:1.25rem;top:50%;transform:translateY(-50%);color:var(--c-400);font-size:1rem;pointer-events:none;"></i>
+                <input type="text" id="searchInput" placeholder="Search hospitals by name, location or specialty…"
+                    style="width:100%;padding:0.875rem 1.5rem 0.875rem 3rem;border-radius:14px;border:1.5px solid var(--color-border);font-size:0.95rem;background:var(--color-bg);color:var(--c-900);transition:all 0.2s;box-shadow:var(--shadow-sm);"
+                    oninput="filterHospitals()"
+                    onfocus="this.style.borderColor='var(--c-500)';this.style.boxShadow='0 0 0 4px rgba(82,122,122,0.1)';"
+                    onblur="this.style.borderColor='var(--color-border)';this.style.boxShadow='var(--shadow-sm)';">
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="max-width:1200px;margin:0 auto;padding:2.5rem 1.5rem;">
+
+        <!-- Page header -->
+        <div style="margin-bottom:2rem;" class="animate-fadeInUp">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+                <div style="width:2.5rem;height:2.5rem;background:linear-gradient(135deg,var(--c-500),var(--c-700));border-radius:0.625rem;display:flex;align-items:center;justify-content:center;color:#fff;">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <h1 style="font-size:1.65rem;font-weight:800;color:var(--c-900);letter-spacing:-0.02em;">Partner Hospitals</h1>
+            </div>
+            <p style="color:var(--color-text-muted);font-size:0.9rem;">Browse our verified network of trusted hospitals and clinics</p>
+        </div>
+
+        <!-- Hospital grid -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1.5rem;" id="hospitalGrid" class="animate-fadeInUp animate-delay-100">
+            <div style="padding:2rem;text-align:center;color:var(--color-text-muted);grid-column:1/-1;">
+                <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i>
+                <p>Loading hospitals...</p>
+            </div>
+        </div>
+
+        <!-- Empty state (hidden by default) -->
+        <div id="emptyState" class="empty-state" style="display:none;">
+            <i class="fas fa-search"></i>
+            <h4>No hospitals found</h4>
+            <p>Try a different search term</p>
+        </div>
+
+    </div>
+
+<script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Hospitals page is now publicly accessible - no authentication required
+
+        let allHospitals = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkAuth();
+            await loadHospitals();
+        });
+
+        function checkAuth() {
+            const role = Storage.getUserRole();
+            if (role === 'PATIENT') {
+                document.getElementById('patientNavLinks').style.display = 'flex';
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('userProfile').style.display = 'flex';
+                document.getElementById('backBtn').style.display = 'none';
+                document.getElementById('logoLink').href = 'patient-dashboard.html';
+                
+                const user = Storage.getUser();
+                if (user && user.fullName) {
+                    document.getElementById('navUserName').textContent = user.fullName;
+                }
+            } else if (role === 'DOCTOR') {
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('logoLink').href = 'doctor-dashboard.html';
+            } else if (role === 'HOSPITAL') {
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('logoLink').href = 'hospital-profile.html';
+            }
+        }
+
+        async function loadHospitals() {
+            const grid = document.getElementById('hospitalGrid');
+            try {
+                allHospitals = await API.getHospitals();
+                if (!allHospitals || !allHospitals.length) {
+                    grid.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-text-muted);grid-column:1/-1;"><i class="fas fa-hospital" style="font-size:2rem;margin-bottom:0.75rem;display:block;"></i><p>No hospitals available.</p></div>';
+                    return;
+                }
+                renderHospitals(allHospitals);
+            } catch (e) {
+                grid.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-danger);grid-column:1/-1;"><i class="fas fa-exclamation-circle" style="font-size:2rem;margin-bottom:0.75rem;display:block;"></i><p>Failed to load hospitals.</p></div>';
+            }
+        }
+
+        function renderHospitals(hospitals) {
+            const grid = document.getElementById('hospitalGrid');
+            grid.innerHTML = hospitals.map((h, index) => {
+                const verified = h.isVerified;
+                const location = [h.city, h.state].filter(Boolean).join(', ');
+                const phone = h.phoneNumber || h.emergencyPhone || '';
+                const typeLabel = h.type || 'Hospital';
+                const searchData = [
+                    h.name, h.city, h.state, h.type, h.specialties, h.facilities
+                ].filter(Boolean).join(' ').toLowerCase();
+                const gradients = [
+                    'linear-gradient(135deg,var(--c-500),var(--c-700))',
+                    'linear-gradient(135deg,#16a34a,#15803d)',
+                    'linear-gradient(135deg,#7c3aed,#5b21b6)',
+                    'linear-gradient(135deg,#d97706,#b45309)',
+                    'linear-gradient(135deg,#dc2626,#b91c1c)',
+                    'linear-gradient(135deg,#0891b2,#0e7490)'
+                ];
+                const grad = gradients[index % gradients.length];
+
+                return `
+                <div class="hospital-card" data-name="${searchData}">
+                    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+                        <div style="width:3.25rem;height:3.25rem;background:${grad};border-radius:0.875rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.25rem;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size:1rem;font-weight:800;color:var(--c-900);">${h.name || 'Hospital'}</h3>
+                            <div style="display:flex;align-items:center;gap:0.35rem;margin-top:0.2rem;">
+                                ${verified ? '<span class="status-badge status-confirmed" style="font-size:0.67rem;padding:0.15rem 0.5rem;">Verified</span>' : ''}
+                                <span style="font-size:0.72rem;color:var(--color-text-muted);">${typeLabel}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="font-size:0.85rem;color:var(--color-text-muted);margin-bottom:1.25rem;line-height:1.6;">${h.specialties || h.facilities || 'Multi-specialty healthcare services.'}</p>
+                    <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.25rem;">
+                        ${location ? `<div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--color-text-muted);"><i class="fas fa-map-marker-alt" style="color:var(--c-500);width:1rem;"></i> ${h.address ? h.address + ', ' : ''}${location}</div>` : ''}
+                        ${phone ? `<div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--color-text-muted);"><i class="fas fa-phone" style="color:var(--c-500);width:1rem;"></i> ${phone}</div>` : ''}
+                        ${h.bedCount ? `<div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--color-text-muted);"><i class="fas fa-bed" style="color:var(--c-500);width:1rem;"></i> ${h.bedCount} beds</div>` : ''}
+                        ${h.yearEstablished ? `<div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--color-text-muted);"><i class="fas fa-calendar-alt" style="color:var(--c-500);width:1rem;"></i> Est. ${h.yearEstablished}</div>` : ''}
+                    </div>
+                    <div style="display:flex;gap:0.75rem;">
+<a href="hospital-details.html?id=${h.id}" class="btn btn-outline btn-sm" style="flex:1;justify-content:center;">View Details</a>
+                        <a href="hospital-details.html?id=${h.id}" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;">Book Now</a>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function filterHospitals() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('#hospitalGrid .hospital-card');
+            let visible = 0;
+            cards.forEach(card => {
+                const match = !q || card.dataset.name.includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            document.getElementById('emptyState').style.display = visible === 0 ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
+

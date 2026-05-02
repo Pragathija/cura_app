@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews - Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); font-family: 'Inter', sans-serif; margin: 0; }
+        .hidden { display: none !important; }
+        
+        /* Stats Cards */
+        .stat-badge { 
+            background: #fff; 
+            border: 1px solid var(--color-border); 
+            border-radius: 16px; 
+            padding: 1.5rem; 
+            text-align: center; 
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s;
+        }
+        .stat-badge:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--c-900); line-height: 1; }
+        .stat-label { font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; font-weight: 700; margin-top: 0.5rem; letter-spacing: 0.025em; }
+
+        /* Review Cards */
+        .review-card { 
+            background: #fff; 
+            border: 1px solid var(--color-border); 
+            border-radius: 16px; 
+            padding: 1.5rem; 
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .review-card:hover { border-color: var(--c-500); box-shadow: var(--shadow-md); }
+        .star-rating { color: #f59e0b; display: flex; gap: 2px; }
+        
+        /* Layout overrides */
+        .dashboard-content { flex: 1; min-width: 0; background: var(--color-bg); min-height: 100vh; }
+        .topbar { 
+            height: 4.5rem; 
+            background: #fff; 
+            border-bottom: 1px solid var(--color-border); 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body id="pageBody">
+
+    <!-- PATIENT LAYOUT: NAVBAR -->
+    <div id="patientLayout" class="hidden">
+        <nav class="navbar-glass no-print">
+            <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;justify-content:space-between;">
+                <a href="patient-dashboard.html" class="cura-logo" style="font-size:1.15rem;">
+                    <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span class="logo-dot"></span>
+                </a>
+                <div style="display:flex;align-items:center;gap:0.25rem;">
+                    <a href="patient-dashboard.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-home" style="margin-right:0.3rem;"></i>Home</a>
+                    <a href="patient-appointments.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-calendar" style="margin-right:0.3rem;"></i>Appointments</a>
+                    <a href="hospitals.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-hospital" style="margin-right:0.3rem;"></i>Hospitals</a>
+                    <a href="medications.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-pills" style="margin-right:0.3rem;"></i>Medications</a>
+                    <a href="reviews.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;background:color-mix(in srgb,var(--c-500) 10%,#fff);color:var(--c-700);"><i class="fas fa-star" style="margin-right:0.3rem;"></i>Reviews</a>
+                    <a href="patient-profile.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-user-circle" style="margin-right:0.3rem;"></i>Profile</a>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.625rem;">
+                    <div style="text-align:right;margin-right:0.25rem;">
+                        <p id="navUserName" style="font-size:0.8rem;font-weight:700;color:var(--c-900);">Patient</p>
+                        <p style="font-size:0.7rem;color:var(--color-text-muted);">Patient Account</p>
+                    </div>
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;color:var(--c-700);" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="navAlertBadge" style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-danger);border-radius:50%;display:none;border:1.5px solid #fff;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <div style="max-width:1000px;margin:2.5rem auto;padding:0 1.5rem;">
+            <div id="patientHeader" style="margin-bottom:2.5rem;"></div>
+            <div id="patientStats" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1.5rem;margin-bottom:3rem;"></div>
+            <div id="patientReviewsList" style="display:grid;gap:1.5rem;"></div>
+        </div>
+    </div>
+
+    <!-- DOCTOR LAYOUT: SIDEBAR -->
+    <div id="doctorLayout" class="hidden" style="display:flex;min-height:100vh;width:100%;">
+        <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+                <a href="doctor-appointments.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Prescriptions</span>
+                </a>
+                <a href="reviews.html" class="sidebar-link active">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-with-sidebar" style="flex:1;min-width:0;">
+            <div class="topbar no-print">
+                <div>
+                    <h2 style="font-size:1.1rem;font-weight:800;color:var(--c-900);">Patient Reviews</h2>
+                    <p style="font-size:0.78rem;color:var(--color-text-muted);">Feedback and ratings from your patients</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="alertBadge" style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--color-danger);border-radius:50%;display:none;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:1rem;"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div style="padding:2rem;">
+                <div id="doctorHeader" style="margin-bottom:2rem;"></div>
+                <div id="doctorStats" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1.5rem;margin-bottom:2rem;"></div>
+                <div id="doctorReviewsList" style="display:grid;gap:1.5rem;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', initPage);
+
+        async function initPage() {
+            if (!Storage.isAuthenticated()) { window.location.href = 'login.html'; return; }
+            const role = Storage.getUserRole();
+            const doctor = Storage.getDoctor();
+            const user = Storage.getUser();
+
+            if (role === 'DOCTOR' && doctor) {
+                document.getElementById('pageBody').classList.add('dashboard-container');
+                document.getElementById('doctorLayout').classList.remove('hidden');
+                setupContent('doctor', doctor.id);
+            } else if (role === 'PATIENT' && user) {
+                document.getElementById('patientLayout').classList.remove('hidden');
+                if (user.fullName) document.getElementById('navUserName').textContent = user.fullName;
+                
+                // Fallback logic for ID
+                const patientId = user.id || user.patientId || (doctor ? doctor.id : null);
+                setupContent('patient', patientId);
+            } else {
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function setupContent(roleType, id) {
+            console.log(`Setting up reviews for ${roleType} with ID: ${id}`);
+            const header = document.getElementById(roleType + 'Header');
+            const stats = document.getElementById(roleType + 'Stats');
+            const list = document.getElementById(roleType + 'ReviewsList');
+
+            if (!header || !list) return;
+
+            if (roleType === 'doctor') {
+                const doctor = Storage.getDoctor();
+                if (doctor) {
+                    document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doctor.name || 'Doctor');
+                    document.getElementById('sidebarDoctorSpec').textContent = doctor.specialization || 'General Physician';
+                }
+            }
+
+            header.innerHTML = `
+                <h1 style="font-size:1.5rem;font-weight:800;color:var(--c-900);letter-spacing:-0.01em;">${roleType === 'doctor' ? 'Reviews History' : 'My Feedback History'}</h1>
+                <p style="color:var(--color-text-muted);font-size:0.875rem;margin-top:0.25rem;">${roleType === 'doctor' ? 'Aggregate performance and patient feedback' : 'A history of reviews and ratings you have shared with your doctors'}</p>
+            `;
+
+            try {
+                // Ensure id is a number if possible
+                const numericId = parseInt(id);
+                if (isNaN(numericId)) {
+                    console.error("Invalid ID provided to setupContent:", id);
+                    list.innerHTML = '<div style="padding:4rem;text-align:center;color:var(--color-danger);"><p>Invalid user ID. Please try logging in again.</p></div>';
+                    return;
+                }
+
+                let reviews = roleType === 'doctor' ? await API.getReviewsByDoctor(numericId) : await API.getReviewsByPatient(numericId);
+                console.log("Fetched reviews:", reviews);
+                
+                if (!Array.isArray(reviews) || reviews.length === 0) {
+                    list.innerHTML = '<div style="padding:5rem 2rem;text-align:center;color:var(--color-text-muted);background:#fff;border-radius:20px;border:1px solid var(--color-border);"><i class="fas fa-star" style="font-size:3rem;margin-bottom:1.5rem;display:block;opacity:0.1;color:var(--c-500);"></i><p style="font-weight:600;">No reviews found yet.</p></div>';
+                    if (stats) stats.innerHTML = '';
+                    return;
+                }
+
+                const totalRating = reviews.reduce((s, r) => s + (r.rating || 0), 0);
+                const avg = (totalRating / reviews.length).toFixed(1);
+                const thisMonth = new Date().getMonth();
+                const monthlyCount = reviews.filter(r => r.reviewDate && new Date(r.reviewDate).getMonth() === thisMonth).length;
+
+                if (stats) {
+                    stats.innerHTML = `
+                        <div class="stat-badge"><p class="stat-value">${avg}</p><p class="stat-label">Avg Rating</p></div>
+                        <div class="stat-badge"><p class="stat-value">${reviews.length}</p><p class="stat-label">Total Reviews</p></div>
+                        <div class="stat-badge"><p class="stat-value">${monthlyCount}</p><p class="stat-label">This Month</p></div>
+                    `;
+                }
+
+                list.innerHTML = reviews.map(r => `
+                    <div class="review-card">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;">
+                            <div style="display:flex;align-items:center;gap:1rem;">
+                                <div style="width:3rem;height:3rem;border-radius:50%;background:var(--c-50);display:flex;align-items:center;justify-content:center;color:var(--c-500);">
+                                    <i class="fas ${roleType === 'doctor' ? 'fa-user' : 'fa-user-md'}" style="font-size:1.2rem;"></i>
+                                </div>
+                                <div>
+                                    <h4 style="font-weight:700;color:var(--c-900);font-size:1.1rem;margin-bottom:0.1rem;">${roleType === 'doctor' ? (r.patient?.fullName || r.patientName || 'Anonymous Patient') : ('Dr. ' + (r.doctor?.name || 'Medical Staff'))}</h4>
+                                    <div class="star-rating">
+                                        ${Array(5).fill(0).map((_, i) => '<i class="' + (i < r.rating ? 'fas' : 'far') + ' fa-star"></i>').join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <span style="font-size:0.8rem;color:var(--color-text-muted);font-weight:600;background:var(--color-bg);padding:0.4rem 0.8rem;border-radius:20px;border:1px solid var(--color-border);">${r.reviewDate ? new Date(r.reviewDate).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : 'Recently'}</span>
+                        </div>
+                        <div style="background:var(--color-bg);padding:1.5rem;border-radius:12px;border:1px solid var(--color-border);position:relative;">
+                            <i class="fas fa-quote-left" style="position:absolute;top:0.75rem;left:0.75rem;font-size:0.7rem;color:var(--c-100);"></i>
+                            <p style="color:var(--c-700);font-size:0.95rem;line-height:1.7;position:relative;z-index:1;">${r.comment || 'No comment provided.'}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in setupContent:", e);
+                list.innerHTML = `<div style="padding:4rem;text-align:center;color:var(--color-danger);"><i class="fas fa-exclamation-circle" style="font-size:2rem;margin-bottom:1rem;display:block;"></i><p>Failed to load reviews.</p><p style="font-size:0.8rem;margin-top:0.5rem;color:var(--color-text-muted);">${e.message}</p></div>`;
+            }
+        }
+
+        function logout() { Storage.clear(); window.location.href = 'login.html'; }
+    </script>
+</body>
+</html>

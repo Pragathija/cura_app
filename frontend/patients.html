@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cura Doctor Portal — Manage your patients">
+    <title>Patients — Cura Doctor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); }
+        .patient-row:hover { background: color-mix(in srgb, var(--c-50) 30%, #fff); }
+    </style>
+</head>
+<body>
+    <div style="display:flex;min-height:100vh;">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link active">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+                <a href="doctor-appointments.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Medications</span>
+                </a>
+                
+                <a href="reviews.html" class="sidebar-link">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-with-sidebar" style="flex:1;overflow-x:hidden;">
+
+            <!-- Topbar -->
+            <div class="topbar no-print">
+                <div>
+                    <h2 style="font-size:1.1rem;font-weight:800;color:var(--c-900);">Patients</h2>
+                    <p style="font-size:0.78rem;color:var(--color-text-muted);">View and manage your patients</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="alertBadge" style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--color-danger);border-radius:50%;display:none;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:1rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div style="padding:2rem;">
+
+                <!-- Search -->
+                <div style="margin-bottom:1.5rem;" class="animate-fadeInUp">
+                    <input type="text" id="searchPatient" placeholder="Search patients by name, ID..." 
+                           style="width:100%;max-width:400px;padding:0.625rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);font-size:0.875rem;outline:none;transition:border-color .2s;"
+                           onfocus="this.style.borderColor='var(--c-500)'" onblur="this.style.borderColor='var(--color-border)'">
+                </div>
+
+                <!-- Patient List -->
+                <div id="patientList" style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;" class="animate-fadeInUp animate-delay-100">
+                    <div style="padding:2rem;text-align:center;color:var(--color-text-muted);">
+                        <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i>
+                        <p>Loading patients...</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Role guard: only doctors allowed
+        (function() {
+            const hospital = Storage.getHospital();
+            if (hospital) {
+                window.location.href = 'hospital-profile.html';
+                return;
+            }
+            const doctor = Storage.getDoctor();
+            if (!doctor) {
+                window.location.href = 'login.html';
+                return;
+            }
+            // Update sidebar with doctor info
+            document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doctor.name || 'Doctor');
+            document.getElementById('sidebarDoctorSpec').textContent = doctor.specialization || 'General Physician';
+        })();
+
+        const doctor = Storage.getDoctor();
+        const doctorId = doctor?.id;
+
+        document.addEventListener('DOMContentLoaded', loadPatients);
+
+        async function loadPatients() {
+            const list = document.getElementById('patientList');
+            const searchInput = document.getElementById('searchPatient');
+            
+            if (!doctorId) {
+                list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-exclamation-circle" style="color:var(--color-danger);font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i><p>Doctor ID not found. Please log in again.</p></div>';
+                return;
+            }
+
+            try {
+                // Fetch patients assigned to this doctor
+                let patients = await API.getPatientsByDoctor(doctorId);
+                
+                // FALLBACK: If direct patient list is empty, extract patients from doctor's appointments
+                if (!patients || !patients.length) {
+                    console.log('No direct patients found, checking appointments...');
+                    const allApts = await API.getUpcomingAppointmentsByDoctor(doctorId).catch(() => []);
+                    const patientMap = new Map();
+                    allApts.forEach(a => {
+                        if (a.patient && !patientMap.has(a.patient.id)) {
+                            patientMap.set(a.patient.id, a.patient);
+                        }
+                    });
+                    patients = Array.from(patientMap.values());
+                }
+                
+                if (!patients || !patients.length) {
+                    list.innerHTML = '<div style="padding:2.5rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-users" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;color:var(--c-200);"></i><p style="font-weight:600;color:var(--c-900);margin-bottom:0.3rem;">No patients found</p><p style="font-size:0.85rem;">You haven\'t had any patient bookings yet.</p></div>';
+                    return;
+                }
+
+                function renderPatients(patientsToRender) {
+                    if (!patientsToRender || patientsToRender.length === 0) {
+                        list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-text-muted);"><p>No patients match your search.</p></div>';
+                        return;
+                    }
+
+                    list.innerHTML = patientsToRender.map(p => {
+                        const fullName = p.fullName || p.name || p.patientName || 'Patient';
+                        const initials = fullName.charAt(0).toUpperCase();
+                        const age = p.age || '—';
+                        const gender = p.gender || '—';
+                        const patientId = p.patientId || p.id || 'N/A';
+                        
+                        return `<div class="patient-row" style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;">
+                            <div style="display:flex;align-items:center;gap:1rem;">
+                                <div style="width:3rem;height:3rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <span style="color:#fff;font-weight:700;font-size:1rem;">${initials}</span>
+                                </div>
+                                <div>
+                                    <p style="font-size:0.95rem;font-weight:700;color:var(--c-900);">${fullName}</p>
+                                    <p style="font-size:0.78rem;color:var(--color-text-muted);">ID: ${patientId} · ${age} yrs · ${gender}</p>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <a href="patients-profiles.html?patient=${p.id}" style="btn btn-primary btn-sm;display:inline-flex;align-items:center;gap:0.375rem;padding:0.5rem 1rem;background:var(--c-500);color:#fff;border-radius:var(--radius-md);font-size:0.8rem;font-weight:600;text-decoration:none;transition:background .2s;">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+
+                // Initial render
+                renderPatients(patients);
+
+                // Search functionality
+                searchInput.addEventListener('input', function(e) {
+                    const term = e.target.value.toLowerCase();
+                    const filtered = patients.filter(p => {
+                        const name = (p.fullName || p.name || p.patientName || '').toLowerCase();
+                        const id = String(p.patientId || p.id || '').toLowerCase();
+                        return name.includes(term) || id.includes(term);
+                    });
+                    renderPatients(filtered);
+                });
+
+            } catch(e) {
+                console.error('Failed to load patients:', e);
+                list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-exclamation-circle" style="color:var(--color-danger);font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i><p>Failed to load patient data.</p></div>';
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard — Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); font-family: 'Inter', sans-serif; }
+        .doctor-card { background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 1.25rem; display: flex; align-items: flex-start; gap: 1rem; transition: all 0.2s ease; margin-bottom: 0.75rem; }
+        .doctor-card:hover { border-color: var(--c-500); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .slot-btn { padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--color-border); background: #fff; color: var(--c-700); cursor: pointer; transition: all 0.15s; margin: 2px; }
+        .slot-btn:hover { background: var(--c-500); color: #fff; border-color: var(--c-500); }
+        .slot-btn.selected { background: var(--c-600); color: #fff; border-color: var(--c-600); }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-panel { background: #fff; border-radius: 16px; width: 100%; max-width: 36rem; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .quick-action-card { background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: all 0.2s; text-decoration: none; color: inherit; }
+        .quick-action-card:hover { border-color: var(--c-500); transform: translateY(-2px); }
+        .qa-icon { width: 3rem; height: 3rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .form-control { width: 100%; padding: 0.625rem 0.875rem; border: 1px solid var(--color-border); border-radius: 8px; font-size: 0.875rem; transition: border-color 0.2s; }
+        .form-control:focus { outline: none; border-color: var(--c-500); }
+        .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--c-900); margin-bottom: 0.375rem; }
+        .btn { padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+        .btn-primary { background: var(--c-500); color: #fff; }
+        .btn-primary:hover { background: var(--c-600); }
+        .btn-ghost { background: transparent; color: var(--c-700); }
+        .btn-ghost:hover { background: var(--color-bg); }
+        .hidden { display: none !important; }
+        .status-badge { padding: 0.25rem 0.625rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .status-confirmed { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+        .empty-state { padding: 2rem; text-align: center; color: var(--color-text-muted); }
+    </style>
+</head>
+<body>
+
+    <!-- Common Navbar -->
+    <nav class="navbar-glass no-print">
+        <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;justify-content:space-between;">
+            <a href="patient-dashboard.html" class="cura-logo" style="font-size:1.15rem;">
+                <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;">
+                    <i class="fas fa-heartbeat animate-heartbeat"></i>
+                </span>
+                Cura<span class="logo-dot"></span>
+            </a>
+            <div style="display:flex;align-items:center;gap:0.25rem;">
+                <a href="patient-dashboard.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;background:color-mix(in srgb,var(--c-500) 10%,#fff);color:var(--c-700);">
+                    <i class="fas fa-home" style="margin-right:0.3rem;"></i>Home
+                </a>
+                <a href="patient-appointments.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-calendar" style="margin-right:0.3rem;"></i>Appointments
+                </a>
+                <a href="hospitals.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-hospital" style="margin-right:0.3rem;"></i>Hospitals
+                </a>
+                <a href="medications.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-pills" style="margin-right:0.3rem;"></i>Medications
+                </a>
+                <a href="reviews.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-star" style="margin-right:0.3rem;"></i>Reviews
+                </a>
+                <a href="patient-profile.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-user-circle" style="margin-right:0.3rem;"></i>Profile
+                </a>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.625rem;">
+                <div style="text-align:right;margin-right:0.25rem;">
+                    <p id="navUserName" style="font-size:0.8rem;font-weight:700;color:var(--c-900);">Patient</p>
+                    <p style="font-size:0.7rem;color:var(--color-text-muted);">Patient Account</p>
+                </div>
+                <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;color:var(--c-700);" title="Notifications">
+                    <i class="fas fa-bell" style="font-size:1rem;"></i>
+                    <span id="navAlertBadge" style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-danger);border-radius:50%;display:none;border:1.5px solid #fff;"></span>
+                </button>
+                <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Section -->
+    <div style="background:#fff;border-bottom:1px solid var(--color-border);padding:1rem 0;" class="no-print">
+        <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+            <div style="position:relative;max-width:500px;margin:0 auto;">
+                <i class="fas fa-search" style="position:absolute;left:1.125rem;top:50%;transform:translateY(-50%);color:var(--c-400);font-size:0.9rem;pointer-events:none;"></i>
+                <input type="text" id="dashboardSearch" placeholder="Search doctors, hospitals or records..."
+                    style="width:100%;padding:0.75rem 1.25rem 0.75rem 2.75rem;border-radius:12px;border:1.5px solid var(--color-border);font-size:0.9rem;background:var(--color-bg);color:var(--c-900);transition:all 0.2s;box-shadow:var(--shadow-sm);"
+                    onfocus="this.style.borderColor='var(--c-500)';this.style.boxShadow='0 0 0 4px rgba(82,122,122,0.1)';"
+                    onblur="this.style.borderColor='var(--color-border)';this.style.boxShadow='var(--shadow-sm)';"
+                    oninput="handleDashboardSearch(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:1.5rem;">
+        <!-- Feedback / Rating Modal -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-yellow-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-star text-yellow-500 text-2xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800">Rate your consultation</h2>
+                <p id="rateDoctorName" class="text-sm text-gray-500">Doctor</p>
+            </div>
+            
+            <form id="feedbackForm" onsubmit="submitFeedback(event)" class="space-y-6">
+                <div class="flex justify-center gap-2 star-rating">
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(1)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(2)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(3)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(4)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(5)"></i>
+                </div>
+                <input type="hidden" id="selectedRating" value="5">
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Your Feedback</label>
+                    <textarea id="feedbackComment" class="form-control" rows="4" placeholder="How was your experience?"></textarea>
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="hideRateModal()" class="btn btn-ghost" style="flex:1;">Maybe Later</button>
+                    <button type="submit" class="btn btn-primary" style="flex:1;">Submit Feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+        <div style="background:linear-gradient(135deg,var(--c-700) 0%,var(--c-900) 100%);border-radius:16px;padding:2rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;" class="animate-fadeInUp">
+            <div style="position:absolute;top:-2rem;right:-2rem;width:10rem;height:10rem;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 70%);"></div>
+            <div style="position:relative;z-index:1;">
+                <p id="greetingText" style="color:rgba(255,255,255,0.7);font-size:0.85rem;font-weight:500;margin-bottom:0.25rem;">
+                    <i class="fas fa-sun" style="margin-right:0.5rem;color:var(--c-200);"></i>Good day
+                </p>
+                <h2 id="welcomeMsg" style="font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:0.25rem;">Welcome back!</h2>
+                <p style="color:rgba(255,255,255,0.6);font-size:0.85rem;">Find doctors, check available slots, and book appointments.</p>
+            </div>
+            <div style="position:relative;z-index:1;">
+                <a href="hospitals.html" class="btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);">
+                    <i class="fas fa-calendar-plus" style="margin-right:0.5rem;"></i>Book Appointment
+                </a>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;" id="quickActions" class="animate-fadeInUp animate-delay-100">
+            <a href="patient-appointments.html" class="quick-action-card">
+                <div class="qa-icon" style="background:color-mix(in srgb,var(--c-500) 12%,#fff);color:var(--c-600);">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <p style="font-size:0.8rem;font-weight:700;color:var(--c-900);margin-top:0.5rem;">Book Appt</p>
+            </a>
+            <a href="hospitals.html" class="quick-action-card">
+                <div class="qa-icon" style="background:color-mix(in srgb,var(--c-200) 20%,#fff);color:var(--c-700);">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <p style="font-size:0.8rem;font-weight:700;color:var(--c-900);margin-top:0.5rem;">Hospitals</p>
+            </a>
+            <a href="patient-appointments.html" class="quick-action-card">
+                <div class="qa-icon" style="background:rgba(82,122,122,0.1);color:var(--c-700);">
+                    <i class="fas fa-list"></i>
+                </div>
+                <p style="font-size:0.8rem;font-weight:700;color:var(--c-900);margin-top:0.5rem;">My Appts</p>
+            </a>
+            <button onclick="openProfileModal()" class="quick-action-card" style="border:none;">
+                <div class="qa-icon" style="background:rgba(217,119,6,0.15);color:#d97706;">
+                    <i class="fas fa-user-edit"></i>
+                </div>
+                <p style="font-size:0.8rem;font-weight:700;color:var(--c-900);margin-top:0.5rem;">My Profile</p>
+            </button>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;">
+            <!-- Doctors Column -->
+            <div style="background:#fff;border-radius:16px;border:1px solid var(--color-border);padding:1.5rem;" class="animate-fadeInUp animate-delay-200">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
+                    <div>
+                        <h3 style="font-size:1rem;font-weight:700;color:var(--c-900);">Available Doctors</h3>
+                        <p style="font-size:0.8rem;color:var(--color-text-muted);">Select a doctor and date to view available time slots</p>
+                    </div>
+                    <select id="specFilter" class="form-control" style="width:auto;padding:0.4rem 0.75rem;font-size:0.8rem;" onchange="filterDoctors()">
+                        <option value="">All Specializations</option>
+                        <option>General Physician</option>
+                        <option>Cardiology</option>
+                        <option>Neurology</option>
+                        <option>Pediatrics</option>
+                        <option>Orthopedics</option>
+                        <option>Dermatology</option>
+                        <option>Gynecology</option>
+                        <option>Ophthalmology</option>
+                    </select>
+                </div>
+                <div id="doctorsList" style="max-height:520px;overflow-y:auto;">
+                    <div class="empty-state"><i class="fas fa-spinner fa-spin" style="font-size:1.5rem;display:block;margin-bottom:0.75rem;"></i><p>Loading doctors...</p></div>
+                </div>
+            </div>
+
+            <!-- Sidebar Column -->
+            <div style="display:flex;flex-direction:column;gap:1.5rem;">
+                <!-- Partner Hospitals -->
+                <div style="background:#fff;border-radius:16px;border:1px solid var(--color-border);padding:1.25rem;" class="animate-fadeInUp animate-delay-300">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Partner Hospitals</h3>
+                        <a href="hospitals.html" style="font-size:0.75rem;color:var(--c-500);font-weight:600;">View all &rarr;</a>
+                    </div>
+                    <div id="hospitalsList">
+                        <div class="empty-state" style="padding:1rem;"><i class="fas fa-spinner fa-spin"></i><p style="font-size:0.8rem;">Loading...</p></div>
+                    </div>
+                </div>
+
+                <!-- My Prescriptions -->
+                <div style="background:#fff;border-radius:16px;border:1px solid var(--color-border);padding:1.25rem;" class="animate-fadeInUp animate-delay-400">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">My Prescriptions</h3>
+                        <a href="medications.html" style="font-size:0.75rem;color:var(--c-500);font-weight:600;">View all &rarr;</a>
+                    </div>
+                    <div id="myPrescriptionsList">
+                        <div class="empty-state" style="padding:1rem;"><i class="fas fa-prescription" style="font-size:1.25rem;"></i><p style="font-size:0.8rem;">No prescriptions yet</p></div>
+                    </div>
+                </div>
+
+                <!-- My Appointments -->
+                <div style="background:#fff;border-radius:16px;border:1px solid var(--color-border);padding:1.25rem;" class="animate-fadeInUp animate-delay-500">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">My Appointments</h3>
+                        <a href="patient-appointments.html" style="font-size:0.75rem;color:var(--c-500);font-weight:600;">View all &rarr;</a>
+                    </div>
+                    <div id="myAppointmentsList">
+                        <div class="empty-state" style="padding:1rem;"><i class="fas fa-calendar-check" style="font-size:1.25rem;"></i><p style="font-size:0.8rem;">No appointments yet</p></div>
+                    </div>
+                </div>
+
+                <!-- Recent Reviews -->
+                <div style="background:#fff;border-radius:16px;border:1px solid var(--color-border);padding:1.25rem;" class="animate-fadeInUp animate-delay-600">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">Latest Reviews</h3>
+                        <a href="reviews.html" style="font-size:0.75rem;color:var(--c-500);font-weight:600;">View all &rarr;</a>
+                    </div>
+                    <div id="recentReviewsList">
+                        <div class="empty-state" style="padding:1rem;"><i class="fas fa-star" style="font-size:1.25rem;"></i><p style="font-size:0.8rem;">No reviews yet</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Appointment Modal -->
+    <div id="bookModal" class="modal-overlay hidden">
+        <div class="modal-panel">
+            <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="font-size:1rem;font-weight:700;color:var(--c-900);">Book Appointment</h3>
+                <button onclick="closeBookModal()" style="background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:1.1rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="padding:1.5rem;">
+                <div style="display:flex;align-items:center;gap:1rem;background:var(--color-bg);border-radius:12px;padding:1rem;margin-bottom:1.25rem;">
+                    <div id="modalDocIcon" style="width:3rem;height:3rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-700));display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:1.25rem;">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div>
+                        <p id="modalDocName" style="font-size:0.95rem;font-weight:700;color:var(--c-900);">&mdash;</p>
+                        <p id="modalDocSpec" style="font-size:0.8rem;color:var(--color-text-muted);">&mdash;</p>
+                    </div>
+                </div>
+                <div id="selectedSlotInfo" style="background:rgba(82,122,122,0.1);border-radius:10px;padding:0.875rem;margin-bottom:1.25rem;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <div>
+                            <p style="font-size:0.75rem;color:var(--color-text-muted);">Date</p>
+                            <p id="modalDateDisplay" style="font-size:0.9rem;font-weight:600;color:var(--c-900);">&mdash;</p>
+                        </div>
+                        <div>
+                            <p style="font-size:0.75rem;color:var(--color-text-muted);">Time</p>
+                            <p id="modalTimeDisplay" style="font-size:0.9rem;font-weight:600;color:var(--c-900);">&mdash;</p>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div>
+                        <label class="form-label">Reason for Visit</label>
+                        <input type="text" id="modalReason" class="form-control" placeholder="e.g. Routine check-up, headache...">
+                    </div>
+                    <input type="hidden" id="modalType" value="Offline">
+                    <div id="bookError" class="hidden" style="padding:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:0.85rem;"></div>
+                    <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                        <button onclick="closeBookModal()" class="btn" style="flex:1;border:1px solid var(--color-border);background:#fff;">Cancel</button>
+                        <button onclick="submitBooking()" id="bookSubmitBtn" class="btn btn-primary" style="flex:2;">
+                            <i class="fas fa-calendar-check" style="margin-right:0.5rem;"></i>Confirm Booking
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal-overlay hidden">
+        <div class="modal-panel" style="max-width:40rem;">
+            <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="font-size:1rem;font-weight:700;color:var(--c-900);">My Profile</h3>
+                <button onclick="closeProfileModal()" style="background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:1.1rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="padding:1.5rem;max-height:70vh;overflow-y:auto;">
+                <form id="profileForm">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div>
+                            <label class="form-label">Full Name <span style="color:var(--color-danger);">*</span></label>
+                            <input type="text" id="pfName" class="form-control" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Email <span style="color:var(--color-danger);">*</span></label>
+                            <input type="email" id="pfEmail" class="form-control" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Age</label>
+                            <input type="number" id="pfAge" class="form-control" min="0" max="120">
+                        </div>
+                        <div>
+                            <label class="form-label">Gender</label>
+                            <select id="pfGender" class="form-control">
+                                <option value="">Select</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Contact Number</label>
+                            <input type="text" id="pfContact" class="form-control">
+                        </div>
+                        <div>
+                            <label class="form-label">Blood Group</label>
+                            <select id="pfBlood" class="form-control">
+                                <option value="">Select</option>
+                                <option>A+</option>
+                                <option>A-</option>
+                                <option>B+</option>
+                                <option>B-</option>
+                                <option>O+</option>
+                                <option>O-</option>
+                                <option>AB+</option>
+                                <option>AB-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top:1rem;">
+                        <label class="form-label">Address</label>
+                        <input type="text" id="pfAddress" class="form-control">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+                        <div>
+                            <label class="form-label">Emergency Contact</label>
+                            <input type="text" id="pfEmergency" class="form-control">
+                        </div>
+                        <div>
+                            <label class="form-label">Allergies</label>
+                            <input type="text" id="pfAllergies" class="form-control" placeholder="e.g. Penicillin, peanuts">
+                        </div>
+                    </div>
+                    <div id="profileError" class="hidden" style="margin-top:1rem;padding:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:0.85rem;"></div>
+                    <div id="profileSuccess" class="hidden" style="margin-top:1rem;padding:0.75rem;background:#dcfce7;color:#166534;border-radius:8px;font-size:0.85rem;"></div>
+                    <div style="display:flex;gap:0.75rem;margin-top:1.25rem;">
+                        <button type="button" onclick="closeProfileModal()" class="btn" style="flex:1;border:1px solid var(--color-border);background:#fff;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="flex:2;">
+                            <i class="fas fa-save" style="margin-right:0.5rem;"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+        // Immediate redirect check BEFORE any other JS loads - prevents flash/blink
+        (function() {
+            const user = localStorage.getItem('cura_user');
+            const doctor = localStorage.getItem('cura_doctor');
+            const hospital = localStorage.getItem('cura_hospital');
+            const userRole = localStorage.getItem('cura_user_role');
+            
+            // If no user at all, redirect to login immediately
+            if (!user && !doctor && !hospital) {
+                window.location.replace('login.html');
+                return;
+            }
+            
+            // Check explicit role first to prevent cross-role redirect loops
+            if (userRole === 'DOCTOR' && doctor) {
+                window.location.replace('doctor-dashboard.html');
+                return;
+            }
+            if (userRole === 'HOSPITAL' && hospital) {
+                window.location.replace('hospitals.html');
+                return;
+            }
+            
+            // If patient trying to access doctor dashboard, redirect to patient dashboard
+            // (this is the key fix - only allow PATIENT role here)
+            if (!user || (userRole && userRole !== 'PATIENT')) {
+                // Has user data but wrong role - redirect to appropriate dashboard
+                if (doctor) {
+                    window.location.replace('doctor-dashboard.html');
+                } else if (hospital) {
+                    window.location.replace('hospitals.html');
+                } else {
+                    window.location.replace('login.html');
+                }
+                return;
+            }
+            
+            // If we have a patient user, we stay on patient dashboard - this is correct
+        })();
+    </script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let allDoctors = [];
+        let selectedSlot = null;
+        let currentPatient = null;
+        let patientId = null;
+        let selectedDoctor = null;
+        let selectedDate = null;
+        let selectedTime = null;
+
+        const specIcons = {
+            'General Physician': 'fa-stethoscope',
+            'Cardiology': 'fa-heart',
+            'Neurology': 'fa-brain',
+            'Pediatrics': 'fa-baby',
+            'Orthopedics': 'fa-bone',
+            'Dermatology': 'fa-allergies',
+            'Gynecology': 'fa-female',
+            'Ophthalmology': 'fa-eye',
+            'Psychiatry': 'fa-head-side-virus'
+        };
+        const specColors = {
+            'General Physician': '#16a34a',
+            'Cardiology': '#dc2626',
+            'Neurology': '#7c3aed',
+            'Pediatrics': '#d97706',
+            'Orthopedics': '#8b5cf6',
+            'Dermatology': '#f59e0b',
+            'Gynecology': '#ec4899',
+            'Ophthalmology': '#06b6d4',
+            'Psychiatry': '#6366f1'
+        };
+
+
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const user = Storage.getUser();
+            if (!user) { window.location.href = 'login.html'; return; }
+            if (user.fullName) {
+                document.getElementById('welcomeMsg').textContent = 'Welcome back, ' + user.fullName + '!';
+                document.getElementById('navUserName').textContent = user.fullName;
+            }
+            const hour = new Date().getHours();
+            const greetingEl = document.getElementById('greetingText');
+            if (hour < 12) greetingEl.innerHTML = '<i class="fas fa-sun" style="margin-right:0.5rem;color:var(--c-200);"></i>Good morning';
+            else if (hour < 17) greetingEl.innerHTML = '<i class="fas fa-sun" style="margin-right:0.5rem;color:var(--c-200);"></i>Good afternoon';
+            else greetingEl.innerHTML = '<i class="fas fa-moon" style="margin-right:0.5rem;color:var(--c-200);"></i>Good evening';
+            patientId = user.id || user.patientId;
+
+            function fixQuickGrid() {
+                const g = document.getElementById('quickActions');
+                if (!g) return;
+                g.style.gridTemplateColumns = window.innerWidth < 640 ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)';
+            }
+            window.addEventListener('resize', fixQuickGrid);
+            fixQuickGrid();
+
+            loadDoctors();
+            loadHospitals();
+            loadMyAppointments();
+            loadMyPrescriptions();
+            loadRecentReviews();
+            loadPatientProfile();
+        });
+
+        async function loadRecentReviews() {
+            const list = document.getElementById('recentReviewsList');
+            if (!list) return;
+            try {
+                // Fetch recent hospital reviews
+                const reviews = await API.getReviewsByHospital(1); 
+                if (!reviews || !reviews.length) return;
+                
+                list.innerHTML = reviews.slice(0, 3).map(r => `
+                    <div style="background:var(--color-bg);border-radius:10px;padding:0.75rem;margin-bottom:0.5rem;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
+                            <span style="font-size:0.75rem;font-weight:700;color:var(--c-900);">${r.patient?.fullName || r.patientName || 'Patient'}</span>
+                            <div style="color:#f59e0b;font-size:0.65rem;">
+                                ${Array(5).fill(0).map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}
+                            </div>
+                        </div>
+                        <p style="font-size:0.7rem;color:var(--c-700);line-height:1.4;">${r.comment.length > 80 ? r.comment.substring(0, 77) + '...' : r.comment}</p>
+                    </div>
+                `).join('');
+            } catch (e) { console.error('Failed to load reviews:', e); }
+        }
+
+        let ratingToSubmit = 5;
+        let appointmentToRate = null;
+
+        function showRateModal(aptId, docName) {
+            appointmentToRate = aptId;
+            document.getElementById('rateDoctorName').textContent = 'Consultation with ' + docName;
+            document.getElementById('feedbackModal').classList.remove('hidden');
+            setRating(5);
+        }
+
+        function hideRateModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+        }
+
+        function setRating(n) {
+            ratingToSubmit = n;
+            document.getElementById('selectedRating').value = n;
+            const stars = document.querySelectorAll('.star-rating i');
+            stars.forEach((s, i) => {
+                if (i < n) {
+                    s.classList.remove('far', 'text-gray-300');
+                    s.classList.add('fas', 'text-yellow-500');
+                } else {
+                    s.classList.remove('fas', 'text-yellow-500');
+                    s.classList.add('far', 'text-gray-300');
+                }
+            });
+        }
+
+        async function submitFeedback(e) {
+            e.preventDefault();
+            const comment = document.getElementById('feedbackComment').value;
+            const user = Storage.getUser();
+            
+            try {
+                // Find appointment to get doctor info
+                const appointments = await API.getAppointmentsByPatient(user.id);
+                const apt = appointments.find(a => a.id == appointmentToRate);
+                
+                if (!apt || !apt.doctor) throw new Error('Appointment details not found');
+
+                await API.createReview({
+                    patient: { id: user.id },
+                    doctor: { id: apt.doctor.id },
+                    rating: ratingToSubmit,
+                    comment: comment
+                });
+
+                // Create alert for doctor
+                await API.createAlert({
+                    patient: { id: user.id },
+                    doctor: { id: apt.doctor.id },
+                    alertType: 'Review Submitted',
+                    status: 'Active',
+                    severity: 'Low',
+                    description: `${user.fullName} submitted a ${ratingToSubmit}-star review: "${comment.substring(0, 50)}..."`
+                });
+
+                // Mark appointment as rated
+                await API.updateAppointment(appointmentToRate, { status: 'Rated' });
+
+                UI.showSuccess('Thank you for your feedback!');
+                hideRateModal();
+                loadMyAppointments();
+                loadRecentReviews();
+            } catch (err) {
+                UI.showError(err.message || 'Failed to submit feedback');
+            }
+        }
+
+        async function loadDoctors() {
+            const list = document.getElementById('doctorsList');
+            try {
+                allDoctors = await API.getDoctors();
+                if (!allDoctors || !allDoctors.length) {
+                    list.innerHTML = '<div class="empty-state"><i class="fas fa-user-md" style="font-size:2rem;"></i><p>No doctors available</p></div>';
+                    return;
+                }
+                renderDoctors(allDoctors);
+            } catch (e) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle" style="color:#dc2626;"></i><p>Failed to load doctors</p></div>';
+            }
+        }
+
+        function renderDoctors(doctors) {
+            const list = document.getElementById('doctorsList');
+            const today = new Date().toISOString().split('T')[0];
+            list.innerHTML = doctors.map(doc => {
+                const spec = doc.specialization || 'General Physician';
+                const icon = specIcons[spec] || 'fa-user-md';
+                const color = specColors[spec] || 'var(--c-500)';
+                const name = doc.name || 'Dr. Unknown';
+                const hospital = doc.hospital || (doc.hospitalEntity && doc.hospitalEntity.name) || 'General Hospital';
+                const qual = doc.qualification || '';
+                const exp = doc.experienceYears != null ? doc.experienceYears + ' yrs' : 'N/A';
+                const avail = doc.available !== false;
+                return '<div class="doctor-card">' +
+                    '<div style="width:3.5rem;height:3.5rem;border-radius:50%;background:linear-gradient(135deg,' + color + ',#666);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:1.35rem;">' +
+                        '<i class="fas ' + icon + '"></i></div>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">' +
+                            '<div>' +
+                                '<h4 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">' + name + '</h4>' +
+                                '<p style="font-size:0.8rem;color:' + color + ';font-weight:600;">' + spec + '</p>' +
+                            '</div>' +
+                            '<span class="status-badge ' + (avail ? 'status-confirmed' : 'status-cancelled') + '">' + (avail ? 'Available' : 'Unavailable') + '</span>' +
+                        '</div>' +
+                        '<p style="font-size:0.8rem;color:var(--color-text-muted);margin-top:0.25rem;">' +
+                            '<i class="fas fa-hospital" style="margin-right:0.3rem;"></i>' + hospital + '</p>' +
+                        '<div style="display:flex;gap:1rem;margin-top:0.375rem;font-size:0.75rem;color:var(--color-text-muted);">' +
+                            (qual ? '<span><i class="fas fa-graduation-cap"></i> ' + qual + '</span>' : '') +
+                            '<span><i class="fas fa-briefcase"></i> ' + exp + '</span>' +
+                            (doc.phone ? '<span><i class="fas fa-phone"></i> ' + doc.phone + '</span>' : '') +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        async function loadSlotsForDoctor(doctorId, date) {
+            const container = document.getElementById('slots-' + doctorId);
+            if (!date) { container.innerHTML = '<span style="font-size:0.75rem;color:var(--color-text-muted);">Select a date</span>'; return; }
+            container.innerHTML = '<span style="font-size:0.75rem;color:var(--color-text-muted);"><i class="fas fa-spinner fa-spin"></i> Loading slots...</span>';
+            try {
+                const slots = await API.getAvailableSlots(doctorId, date);
+                if (!slots || !slots.length) { container.innerHTML = '<span style="font-size:0.75rem;color:var(--color-text-muted);">No available slots for this date</span>'; return; }
+                container.innerHTML = slots.map(s => {
+                    const time = s.appointmentTime ? s.appointmentTime.substring(0, 5) : '--:--';
+                    return '<button class="slot-btn" onclick="selectSlot(' + doctorId + ', \'' + date + '\', \'' + time + '\', ' + s.id + ', this)">' + time + '</button>';
+                }).join('');
+            } catch (e) { container.innerHTML = '<span style="font-size:0.75rem;color:#dc2626;">Failed to load slots</span>'; }
+        }
+
+        function selectSlot(doctorId, date, time, slotId, btn) {
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedDoctor = allDoctors.find(d => d.id === doctorId);
+            selectedDate = date;
+            selectedTime = time;
+            openBookModal(doctorId, date, time, slotId);
+        }
+
+        function openBookModal(doctorId, date, time, slotId) {
+            const doc = allDoctors.find(d => d.id === doctorId);
+            if (!doc) return;
+            selectedSlot = { doctorId, date, time, slotId, doctor: doc };
+            const color = specColors[doc.specialization] || 'var(--c-500)';
+            document.getElementById('modalDocIcon').style.background = 'linear-gradient(135deg, ' + color + ', #666)';
+            document.getElementById('modalDocName').textContent = doc.name || 'Dr. Unknown';
+            const hospitalName = doc.hospital || (doc.hospitalEntity && doc.hospitalEntity.name) || 'General Hospital';
+            document.getElementById('modalDocSpec').textContent = (doc.specialization || 'General Physician') + ' \u00B7 ' + hospitalName;
+            document.getElementById('modalDateDisplay').textContent = new Date(date).toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+            document.getElementById('modalTimeDisplay').textContent = time;
+            document.getElementById('modalReason').value = '';
+            document.getElementById('modalType').value = 'Offline';
+            document.getElementById('bookError').classList.add('hidden');
+            document.getElementById('bookSubmitBtn').disabled = false;
+            document.getElementById('bookSubmitBtn').innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Booking';
+            document.getElementById('bookModal').classList.remove('hidden');
+        }
+
+        function closeBookModal() {
+            document.getElementById('bookModal').classList.add('hidden');
+            selectedSlot = null;
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+        }
+
+        async function submitBooking() {
+            const btn = document.getElementById('bookSubmitBtn');
+            const errEl = document.getElementById('bookError');
+            errEl.classList.add('hidden');
+            if (!selectedSlot) return;
+            const user = Storage.getUser();
+            if (!user) { errEl.textContent = 'You must be logged in.'; errEl.classList.remove('hidden'); return; }
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+            const payload = {
+                doctor: { id: selectedSlot.doctorId },
+                appointmentDate: selectedSlot.date,
+                appointmentTime: selectedSlot.time + ':00',
+                purpose: document.getElementById('modalReason').value || 'Consultation',
+                consultationType: document.getElementById('modalType').value,
+                status: 'Pending'
+            };
+            if (user.id) payload.patient = { id: user.id };
+            try {
+                await API.bookAppointment(payload);
+                UI.showSuccess('Appointment booked successfully!');
+                closeBookModal();
+                loadMyAppointments();
+            } catch (err) {
+                errEl.innerHTML = '<i class="fas fa-exclamation-circle" style="margin-right:0.5rem;"></i>' + (err.message || 'Booking failed.');
+                errEl.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Booking';
+            }
+        }
+
+        async function loadHospitals() {
+            const list = document.getElementById('hospitalsList');
+            try {
+                const hospitals = await API.getHospitals();
+                if (!hospitals || !hospitals.length) {
+                    list.innerHTML = '<div class="empty-state" style="padding:1rem;"><i class="fas fa-hospital"></i><p style="font-size:0.8rem;">No hospitals listed</p></div>';
+                    return;
+                }
+                list.innerHTML = hospitals.slice(0, 4).map(h =>
+                    '<div style="background:var(--color-bg);border-radius:10px;padding:0.75rem;display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">' +
+                        '<div style="width:2.5rem;height:2.5rem;border-radius:50%;background:rgba(82,122,122,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--c-600);">' +
+                            '<i class="fas fa-hospital"></i></div>' +
+                        '<div style="flex:1;min-width:0;">' +
+                            '<h4 style="font-size:0.85rem;font-weight:700;color:var(--c-900);">' + (h.name || 'Hospital') + '</h4>' +
+                            '<p style="font-size:0.75rem;color:var(--color-text-muted);">' + (h.city || '') + ' ' + (h.state || '') + '</p>' +
+                        '</div>' +
+                    '</div>'
+                ).join('');
+            } catch (e) { list.innerHTML = '<div class="empty-state" style="padding:1rem;"><i class="fas fa-exclamation-circle" style="color:#dc2626;"></i></div>'; }
+        }
+
+        async function loadMyAppointments() {
+            const list = document.getElementById('myAppointmentsList');
+            const user = Storage.getUser();
+            if (!user || !user.id) { list.innerHTML = '<div class="empty-state" style="padding:1rem;"><p style="font-size:0.8rem;">Login required</p></div>'; return; }
+            try {
+                const appointments = await API.getAppointmentsByPatient(user.id);
+                if (!appointments || !appointments.length) {
+                    list.innerHTML = '<div class="empty-state" style="padding:1rem;"><i class="fas fa-calendar-check" style="font-size:1.25rem;"></i><p style="font-size:0.8rem;">No appointments yet</p></div>';
+                    return;
+                }
+                list.innerHTML = appointments.slice(0, 3).map(apt => {
+                    const statusClass = apt.status === 'Confirmed' ? 'status-confirmed' : (apt.status === 'Completed' ? 'status-scheduled' : (apt.status === 'Cancelled' ? 'status-cancelled' : 'status-pending'));
+                    const docName = apt.doctor?.name || 'Doctor';
+                    const canRate = apt.status === 'Confirmed' || apt.status === 'Completed';
+
+                    // Auto-trigger feedback for newly completed appointments
+                    if (apt.status === 'Completed' && !localStorage.getItem('rated_' + apt.id)) {
+                        localStorage.setItem('rated_' + apt.id, 'true'); // Prevent multiple popups in one session
+                        setTimeout(() => showRateModal(apt.id, docName), 1000);
+                    }
+
+                    return '<div style="padding:0.75rem;background:var(--color-bg);border-radius:10px;margin-bottom:0.5rem;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                            '<p style="font-size:0.85rem;font-weight:600;color:var(--c-900);">' + docName + '</p>' +
+                            '<span class="status-badge ' + statusClass + '" style="font-size:0.65rem;">' + (apt.status || 'Pending') + '</span>' +
+                        '</div>' +
+                        '<p style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.25rem;">' +
+                            '<i class="fas fa-calendar" style="margin-right:0.3rem;"></i>' +
+                            (apt.appointmentDate ? new Date(apt.appointmentDate).toLocaleDateString('en-IN') : 'N/A') +
+                            ' at ' + (apt.appointmentTime ? apt.appointmentTime.substring(0, 5) : 'N/A') +
+                        '</p>' +
+                        (canRate ? 
+                            '<button onclick="showRateModal(' + apt.id + ',\'' + docName + '\')" style="margin-top:0.5rem;width:100%;font-size:0.75rem;padding:0.3rem;background:#fff;border:1px solid var(--c-300);color:var(--c-700);border-radius:6px;font-weight:600;"><i class="fas fa-star" style="margin-right:0.3rem;"></i>Give Feedback</button>' 
+                            : ''
+                        ) +
+                    '</div>';
+                }).join('');
+            } catch (e) { list.innerHTML = '<div class="empty-state" style="padding:1rem;"><p style="font-size:0.8rem;">Failed to load</p></div>'; }
+        }
+
+        async function loadMyPrescriptions() {
+            const list = document.getElementById('myPrescriptionsList');
+            const user = Storage.getUser();
+            if (!user || !user.id) { list.innerHTML = '<div class="empty-state" style="padding:1rem;"><p style="font-size:0.8rem;">Login required</p></div>'; return; }
+            try {
+                const prescriptions = await API.getActivePrescriptionsByPatient(user.id);
+                if (!prescriptions || !prescriptions.length) {
+                    list.innerHTML = '<div class="empty-state" style="padding:1rem;"><i class="fas fa-prescription" style="font-size:1.25rem;"></i><p style="font-size:0.8rem;">No prescriptions yet</p></div>';
+                    return;
+                }
+                list.innerHTML = prescriptions.slice(0, 3).map(p => {
+                    return '<div style="padding:0.75rem;background:var(--color-bg);border-radius:10px;margin-bottom:0.5rem;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                            '<p style="font-size:0.85rem;font-weight:600;color:var(--c-900);">' + (p.medication?.name || 'Medication') + '</p>' +
+                            '<span class="status-badge status-confirmed" style="font-size:0.65rem;">Active</span>' +
+                        '</div>' +
+                        '<p style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.25rem;">' +
+                            '<i class="fas fa-user-md" style="margin-right:0.3rem;"></i>' + (p.doctor?.name || 'Doctor') +
+                        '</p>' +
+                        '<p style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.15rem;">' +
+                            'Dosage: ' + (p.dosage || '-') + ' · ' + (p.frequency || '-') +
+                        '</p>' +
+                    '</div>';
+                }).join('');
+            } catch (e) { list.innerHTML = '<div class="empty-state" style="padding:1rem;"><p style="font-size:0.8rem;">Failed to load</p></div>'; }
+        }
+
+        async function loadPatientProfile() {
+            const user = Storage.getUser();
+            if (!user) return;
+            try {
+                if (user.id && !isNaN(user.id)) {
+                    const data = await API.getPatient(user.id);
+                    if (data) currentPatient = data;
+                }
+            } catch (e) {}
+            currentPatient = currentPatient || user;
+        }
+
+        function openProfileModal() {
+            const p = currentPatient || Storage.getUser() || {};
+            document.getElementById('pfName').value = p.fullName || p.name || '';
+            document.getElementById('pfEmail').value = p.email || '';
+            document.getElementById('pfAge').value = p.age || '';
+            document.getElementById('pfGender').value = p.gender || '';
+            document.getElementById('pfContact').value = p.contactNumber || p.phone || '';
+            document.getElementById('pfBlood').value = p.bloodGroup || '';
+            document.getElementById('pfAddress').value = p.address || '';
+            document.getElementById('pfEmergency').value = p.emergencyContact || '';
+            document.getElementById('pfAllergies').value = p.allergies || '';
+            document.getElementById('profileError').classList.add('hidden');
+            document.getElementById('profileSuccess').classList.add('hidden');
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('profileError');
+            const sucEl = document.getElementById('profileSuccess');
+            errEl.classList.add('hidden');
+            sucEl.classList.add('hidden');
+            const user = Storage.getUser();
+            const id = user?.id;
+            if (!id) { errEl.textContent = 'Cannot identify patient ID.'; errEl.classList.remove('hidden'); return; }
+            const payload = {
+                fullName: document.getElementById('pfName').value,
+                email: document.getElementById('pfEmail').value,
+                age: parseInt(document.getElementById('pfAge').value) || null,
+                gender: document.getElementById('pfGender').value,
+                contactNumber: document.getElementById('pfContact').value,
+                bloodGroup: document.getElementById('pfBlood').value,
+                address: document.getElementById('pfAddress').value,
+                emergencyContact: document.getElementById('pfEmergency').value,
+                allergies: document.getElementById('pfAllergies').value
+            };
+            try {
+                const updatedPatient = await API.updatePatient(id, payload);
+                sucEl.textContent = 'Profile updated successfully!';
+                sucEl.classList.remove('hidden');
+                
+                // Update localStorage with new user data - merge with existing user data
+                const updatedUser = { ...user, ...payload };
+                Storage.setUser(updatedUser);
+                
+                // Update navbar name display
+                document.getElementById('navUserName').textContent = payload.fullName;
+                document.getElementById('welcomeMsg').textContent = 'Welcome back, ' + payload.fullName + '!';
+                
+                // Update current patient data in memory - use API response if available
+                currentPatient = updatedPatient && typeof updatedPatient === 'object' ? updatedPatient : { ...currentPatient, ...payload };
+                
+// Close modal after short delay to show success message
+                setTimeout(() => {
+                    closeProfileModal();
+                    // Reload page to reflect saved changes
+                    window.location.reload();
+                }, 1500);
+            } catch (err) {
+                errEl.textContent = err.message || 'Failed to update profile.';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        function filterDoctors() {
+            const spec = document.getElementById('specFilter').value;
+            if (!spec) { renderDoctors(allDoctors); }
+            else { const filtered = allDoctors.filter(d => d.specialization === spec); renderDoctors(filtered); }
+        }
+
+        function handleDashboardSearch(query) {
+            const q = query.toLowerCase().trim();
+            if (!q) {
+                renderDoctors(allDoctors);
+                return;
+            }
+            // Filter doctors by name or specialization
+            const filtered = allDoctors.filter(d => 
+                (d.name && d.name.toLowerCase().includes(q)) || 
+                (d.specialization && d.specialization.toLowerCase().includes(q))
+            );
+            renderDoctors(filtered);
+        }
+    </script>
+</body>
+</html>
+

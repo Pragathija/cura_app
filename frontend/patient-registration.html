@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration - Cura Healthcare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8">
+    <div class="max-w-3xl mx-auto px-4">
+        <div class="mb-6">
+            <a href="signup.html" class="text-gray-500 hover:text-blue-600"><i class="fas fa-arrow-left mr-2"></i>Back</a>
+        </div>
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                <i class="fas fa-user-plus text-5xl text-blue-600 mb-3"></i>
+                <h1 class="text-3xl font-bold text-gray-800">Patient Registration</h1>
+                <p class="text-gray-500 mt-2">Create your Cura patient account with complete bio-data</p>
+            </div>
+
+            <form id="registrationForm" class="space-y-5">
+                <!-- Personal Information -->
+                <div class="border-b pb-4 mb-4">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3"><i class="fas fa-user mr-2 text-blue-500"></i>Personal Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Full Name <span class="text-red-500">*</span></label>
+                            <input type="text" id="fullName" placeholder="John Doe" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Email <span class="text-red-500">*</span></label>
+                            <input type="email" id="email" placeholder="john@example.com" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Contact Number <span class="text-red-500">*</span></label>
+                            <input type="tel" id="contactNumber" placeholder="+91 98765 43210" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Emergency Contact</label>
+                            <input type="tel" id="emergencyContact" placeholder="+91 98765 43211" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Age</label>
+                            <input type="number" id="age" placeholder="25" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Gender</label>
+                            <select id="gender" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select</option>
+                                <option>Male</option><option>Female</option><option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Information -->
+                <div class="border-b pb-4 mb-4">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3"><i class="fas fa-heartbeat mr-2 text-red-500"></i>Medical Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Blood Group</label>
+                            <select id="bloodGroup" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select</option>
+                                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Current Condition</label>
+                            <select id="condition" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select</option>
+                                <option>Stable</option><option>Moderate</option><option>Critical</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-700 font-medium mb-1">Allergies</label>
+                            <textarea id="allergies" placeholder="List any allergies (e.g., Penicillin, Peanuts)" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-700 font-medium mb-1">Current Medications</label>
+                            <textarea id="currentMedications" placeholder="List current medications" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-700 font-medium mb-1">Diagnosis / Medical History</label>
+                            <textarea id="diagnosis" placeholder="Any known diagnosis or medical history" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div class="border-b pb-4 mb-4">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3"><i class="fas fa-map-marker-alt mr-2 text-green-500"></i>Address</h3>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">Full Address</label>
+                        <textarea id="address" placeholder="Enter your complete address" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <!-- Security -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3"><i class="fas fa-lock mr-2 text-purple-500"></i>Security</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Password <span class="text-red-500">*</span></label>
+                            <input type="password" id="password" placeholder="Create a strong password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Confirm Password <span class="text-red-500">*</span></label>
+                            <input type="password" id="confirmPassword" placeholder="Re-enter your password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg"></div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition">
+                    <i class="fas fa-check mr-2"></i>Create Account
+                </button>
+            </form>
+
+            <!-- Success Modal -->
+            <div id="successModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+                    <i class="fas fa-check-circle text-6xl text-green-500 mb-4"></i>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Registration Successful!</h2>
+                    <p class="text-gray-600 mb-4">Your Patient ID has been generated. Please save it for login.</p>
+                    <div class="bg-blue-50 border-2 border-blue-200 rounded-lg p-4 mb-4">
+                        <p class="text-sm text-gray-600">Your Patient ID</p>
+                        <p id="generatedPatientId" class="text-2xl font-bold text-blue-700"></p>
+                    </div>
+                    <a href="login.html" class="inline-block w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition text-center">
+                        Go to Login
+                    </a>
+                </div>
+            </div>
+
+            <p class="text-center mt-4 text-gray-500 text-sm">
+                Already have an account? <a href="login.html" class="text-blue-600 font-medium">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById('errorMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            errorEl.classList.add('hidden');
+
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                errorEl.textContent = 'Passwords do not match.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (password.length < 6) {
+                errorEl.textContent = 'Password must be at least 6 characters.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            const data = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                contactNumber: document.getElementById('contactNumber').value,
+                emergencyContact: document.getElementById('emergencyContact').value,
+                age: document.getElementById('age').value ? parseInt(document.getElementById('age').value) : null,
+                gender: document.getElementById('gender').value,
+                bloodGroup: document.getElementById('bloodGroup').value,
+                condition: document.getElementById('condition').value,
+                allergies: document.getElementById('allergies').value,
+                currentMedications: document.getElementById('currentMedications').value,
+                diagnosis: document.getElementById('diagnosis').value,
+                address: document.getElementById('address').value,
+                password: password
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating account...';
+
+            try {
+                const result = await API.patientRegister(data);
+                if (result.success) {
+                    document.getElementById('generatedPatientId').textContent = result.patientId;
+                    document.getElementById('successModal').classList.remove('hidden');
+                } else {
+                    throw new Error(result.message || 'Registration failed');
+                }
+            } catch (err) {
+                errorEl.textContent = err.message || 'Registration failed. Please try again.';
+                errorEl.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check mr-2"></i>Create Account';
+            }
+        });
+    </script>
+</body>
+</html>
+

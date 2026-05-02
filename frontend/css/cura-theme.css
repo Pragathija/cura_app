@@ -1,0 +1,49 @@
+/* Cura Healthcare Theme - Teal/Slate Green Palette */
+:root {
+  --cura-50: #f0fdf4;
+  --cura-100: #dcfce7;
+  --cura-200: #bbf7d0;
+  --cura-300: #86efac;
+  --cura-400: #4ade80;
+  --cura-500: #22c55e;
+  --cura-600: #2ab891;
+  --cura-700: #167b62;
+  --cura-800: #0f5e4a;
+  --cura-900: #064e3b;
+}
+
+/* Background utilities */
+.bg-cura-50 { background-color: #f0fdf4; }
+.bg-cura-100 { background-color: #dcfce7; }
+.bg-cura-200 { background-color: #bbf7d0; }
+.bg-cura-300 { background-color: #86efac; }
+.bg-cura-400 { background-color: #4ade80; }
+.bg-cura-500 { background-color: #22c55e; }
+.bg-cura-600 { background-color: #2ab891; }
+.bg-cura-700 { background-color: #167b62; }
+.bg-cura-800 { background-color: #0f5e4a; }
+.bg-cura-900 { background-color: #064e3b; }
+
+/* Text utilities */
+.text-cura-50 { color: #f0fdf4; }
+.text-cura-100 { color: #dcfce7; }
+.text-cura-200 { color: #bbf7d0; }
+.text-cura-300 { color: #86efac; }
+.text-cura-400 { color: #4ade80; }
+.text-cura-500 { color: #22c55e; }
+.text-cura-600 { color: #2ab891; }
+.text-cura-700 { color: #167b62; }
+.text-cura-800 { color: #0f5e4a; }
+.text-cura-900 { color: #064e3b; }
+
+/* Border utilities */
+.border-cura-600 { border-color: #2ab891; }
+
+/* Hover variants */
+.hover\:bg-cura-700:hover { background-color: #167b62; }
+.hover\:bg-cura-50:hover { background-color: #f0fdf4; }
+.hover\:text-cura-700:hover { color: #167b62; }
+
+/* Ring/focus */
+.focus\:ring-cura-500:focus { --tw-ring-color: #22c55e; }
+.focus\:border-cura-500:focus { border-color: #22c55e; }

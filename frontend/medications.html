@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Prescriptions — Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); font-family: 'Inter', sans-serif; }
+        .prescription-card { background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 1.25rem; transition: all 0.2s; }
+        .prescription-card:hover { border-color: var(--c-500); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .status-badge { padding: 0.25rem 0.625rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-inactive { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+    <!-- Patient Navbar -->
+    <nav class="navbar-glass no-print" id="patientNav" style="display:none;">
+        <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;justify-content:space-between;">
+            <a href="dashboard.html" class="cura-logo">
+                <span class="logo-icon"><i class="fas fa-heartbeat animate-heartbeat"></i></span>
+                Cura<span class="logo-dot"></span>
+            </a>
+            <div style="display:flex;align-items:center;gap:0.25rem;" id="desktopNav">
+                <a href="dashboard.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-home" style="margin-right:0.3rem;"></i>Home</a>
+                <a href="patient-appointments.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-calendar" style="margin-right:0.3rem;"></i>Appointments</a>
+                <a href="hospitals.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-hospital" style="margin-right:0.3rem;"></i>Hospitals</a>
+                <a href="medications.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;background:color-mix(in srgb,var(--c-500) 10%,#fff);color:var(--c-700);"><i class="fas fa-pills" style="margin-right:0.3rem;"></i>Medications</a>
+                <a href="reviews.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-star" style="margin-right:0.3rem;"></i>Reviews</a>
+                <a href="patient-profile.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-user-circle" style="margin-right:0.3rem;"></i>Profile</a>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.625rem;">
+                <div style="text-align:right;margin-right:0.25rem;">
+                    <p id="navUserName" style="font-size:0.8rem;font-weight:700;color:var(--c-900);">Patient</p>
+                    <p style="font-size:0.7rem;color:var(--color-text-muted);">Patient Account</p>
+                </div>
+                <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;color:var(--c-700);" title="Notifications">
+                    <i class="fas fa-bell" style="font-size:1rem;"></i>
+                    <span id="navAlertBadge" style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-danger);border-radius:50%;display:none;border:1.5px solid #fff;"></span>
+                </button>
+                <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Doctor Sidebar + Content -->
+    <div id="doctorLayout" style="display:none;min-height:100vh;width:100%;">
+        <aside class="sidebar no-print" style="width:260px;position:fixed;inset:0;overflow-y:auto;">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;"><i class="fas fa-heartbeat animate-heartbeat"></i></span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link"><i class="fas fa-home"></i><span>Dashboard</span></a>
+                <a href="patients.html" class="sidebar-link"><i class="fas fa-users"></i><span>Patients</span></a>
+                <a href="doctor-appointments.html" class="sidebar-link"><i class="fas fa-calendar-check"></i><span>Schedules</span></a>
+                <a href="medications.html" class="sidebar-link active"><i class="fas fa-pills"></i><span>Medications</span></a>
+
+                <a href="reviews.html" class="sidebar-link"><i class="fas fa-star"></i><span>Reviews</span></a>
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+                <a href="profile.html" class="sidebar-link"><i class="fas fa-user-circle"></i><span>Profile</span></a>
+                <a href="setting.html" class="sidebar-link"><i class="fas fa-cog"></i><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+            </div>
+        </aside>
+        <main class="main-with-sidebar" style="flex:1;min-width:0;padding:2rem;">
+            <div id="doctorContent"></div>
+        </main>
+    </div>
+
+    <!-- Patient Content -->
+    <div id="patientContent" style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;display:none;"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        const user = Storage.getUser();
+        const doctor = Storage.getDoctor();
+        const isDoctorView = !!doctor;
+        const personId = isDoctorView ? doctor.id : (user?.id || user?.patientId);
+
+        if (isDoctorView) {
+            document.getElementById('doctorLayout').style.display = 'flex';
+            
+            // Update sidebar info
+            if (document.getElementById('sidebarDoctorName')) {
+                document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doctor.name || 'Doctor');
+            }
+            if (document.getElementById('sidebarDoctorSpec')) {
+                document.getElementById('sidebarDoctorSpec').textContent = doctor.specialization || 'General Physician';
+            }
+            
+            renderPrescriptionsPage(document.getElementById('doctorContent'), 'My Prescriptions', 'Prescriptions you have issued');
+        } else if (user) {
+            document.getElementById('patientNav').style.display = 'block';
+            document.getElementById('patientContent').style.display = 'block';
+            if (user.fullName) document.getElementById('navUserName').textContent = user.fullName;
+            renderPrescriptionsPage(document.getElementById('patientContent'), 'My Prescriptions', 'Medications prescribed by your doctors');
+        } else {
+            window.location.href = 'login.html';
+        }
+
+        async function renderPrescriptionsPage(container, title, subtitle) {
+            container.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+                    <div>
+                        <h2 style="font-size:1.5rem;font-weight:800;color:var(--c-900);">${title}</h2>
+                        <p style="font-size:0.85rem;color:var(--color-text-muted);">${subtitle}</p>
+                    </div>
+                </div>
+                <div id="prescriptionsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;">
+                    <div style="grid-column:1 / -1;padding:2rem;text-align:center;color:var(--color-text-muted);">
+                        <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i>
+                        <p>Loading prescriptions...</p>
+                    </div>
+                </div>
+            `;
+
+            const list = document.getElementById('prescriptionsList');
+            try {
+                let prescriptions = [];
+                if (isDoctorView) {
+                    prescriptions = await API.getPrescriptionsByDoctor(personId);
+                } else {
+                    prescriptions = await API.getPrescriptionsByPatient(personId);
+                }
+
+                if (!prescriptions || !prescriptions.length) {
+                    list.innerHTML = `
+                        <div style="grid-column:1 / -1;padding:2.5rem;text-align:center;color:var(--color-text-muted);">
+                            <i class="fas fa-prescription" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;color:var(--c-200);"></i>
+                            <p style="font-weight:600;color:var(--c-900);margin-bottom:0.3rem;">No prescriptions found</p>
+                            <p style="font-size:0.85rem;">${isDoctorView ? 'You haven\'t issued any prescriptions yet.' : 'You don\'t have any active prescriptions.'}</p>
+                        </div>`;
+                    return;
+                }
+
+                list.innerHTML = prescriptions.map(p => {
+                    const medName = p.medication?.name || 'Unknown Medication';
+                    const medDosage = p.medication?.dosage || '';
+                    const personName = isDoctorView
+                        ? (p.patient?.fullName || 'Patient')
+                        : ('Dr. ' + (p.doctor?.name || 'Unknown'));
+                    const prescribedDate = p.prescribedDate
+                        ? new Date(p.prescribedDate).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' })
+                        : 'N/A';
+                    const isActive = p.active !== false;
+
+                    return `
+                        <div class="prescription-card">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;">
+                                <div style="display:flex;align-items:center;gap:0.75rem;">
+                                    <div style="width:2.5rem;height:2.5rem;border-radius:50%;background:#e0e7ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                        <i class="fas fa-pills" style="color:#4f46e5;font-size:1rem;"></i>
+                                    </div>
+                                    <div>
+                                        <h3 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">${medName}</h3>
+                                        <p style="font-size:0.78rem;color:var(--color-text-muted);">${medDosage}</p>
+                                    </div>
+                                </div>
+                                <span class="status-badge ${isActive ? 'status-active' : 'status-inactive'}">${isActive ? 'Active' : 'Inactive'}</span>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.75rem;font-size:0.8rem;">
+                                <div><p style="color:var(--color-text-muted);font-size:0.7rem;">Dosage</p><p style="font-weight:600;color:var(--c-900);">${p.dosage || '—'}</p></div>
+                                <div><p style="color:var(--color-text-muted);font-size:0.7rem;">Frequency</p><p style="font-weight:600;color:var(--c-900);">${p.frequency || '—'}</p></div>
+                                <div><p style="color:var(--color-text-muted);font-size:0.7rem;">Duration</p><p style="font-weight:600;color:var(--c-900);">${p.duration || '—'}</p></div>
+                                <div><p style="color:var(--color-text-muted);font-size:0.7rem;">Prescribed</p><p style="font-weight:600;color:var(--c-900);">${prescribedDate}</p></div>
+                            </div>
+                            <div style="background:var(--color-bg);border-radius:8px;padding:0.75rem;margin-bottom:0.75rem;">
+                                <p style="font-size:0.75rem;color:var(--color-text-muted);margin-bottom:0.25rem;">Instructions</p>
+                                <p style="font-size:0.82rem;color:var(--c-900);">${p.instructions || 'No specific instructions.'}</p>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--color-border);padding-top:0.75rem;">
+                                <p style="font-size:0.78rem;color:var(--color-text-muted);"><i class="fas fa-user-md" style="margin-right:0.3rem;"></i>${personName}</p>
+                            </div>
+                        </div>`;
+                }).join('');
+            } catch (e) {
+                console.error('Failed to load prescriptions:', e);
+                list.innerHTML = `
+                    <div style="grid-column:1 / -1;padding:2.5rem;text-align:center;color:var(--color-text-muted);">
+                        <i class="fas fa-exclamation-circle" style="font-size:2rem;margin-bottom:0.75rem;display:block;color:var(--color-danger);"></i>
+                        <p>Failed to load prescriptions.</p>
+                        <button onclick="location.reload()" class="btn btn-sm btn-ghost" style="margin-top:0.75rem;"><i class="fas fa-redo"></i> Retry</button>
+                    </div>`;
+            }
+        }
+    </script>
+</body>
+</html>
+

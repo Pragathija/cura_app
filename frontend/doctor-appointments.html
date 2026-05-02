@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage Appointments & Slots — Cura Doctor Portal">
+    <title>My Schedule — Cura Doctor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); }
+        .apt-row:hover { background: color-mix(in srgb, var(--c-50) 30%, #fff); }
+        .slot-row { background: #f0fdf4; }
+        .slot-row:hover { background: #dcfce7; }
+    </style>
+</head>
+<body>
+    <div style="display:flex;min-height:100vh;">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+                <a href="doctor-appointments.html" class="sidebar-link active">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Medications</span>
+                </a>
+                
+                <a href="reviews.html" class="sidebar-link">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-with-sidebar" style="flex:1;overflow-x:hidden;">
+
+            <!-- Topbar -->
+            <div class="topbar no-print">
+                <div>
+                    <h2 style="font-size:1.1rem;font-weight:800;color:var(--c-900);">My Schedule</h2>
+                    <p style="font-size:0.78rem;color:var(--color-text-muted);">Manage appointments & availability</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <button onclick="showAddSlotModal()" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Slot
+                    </button>
+                    <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;" title="Notifications">
+                        <i class="fas fa-bell" style="font-size:1rem;"></i>
+                        <span id="alertBadge" style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--color-danger);border-radius:50%;display:none;"></span>
+                    </button>
+                    <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:1rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard body -->
+            <div style="padding:2rem;">
+
+                <!-- Filters -->
+                <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;" class="animate-fadeInUp">
+                    <div style="display:flex;gap:0.5rem;">
+                        <button class="btn btn-sm" id="filterAll" onclick="filterApts('all')" style="background:var(--c-500);color:#fff;">All</button>
+                        <button class="btn btn-sm btn-ghost" id="filterToday" onclick="filterApts('today')" style="border:1.5px solid var(--color-border);">Today</button>
+                        <button class="btn btn-sm btn-ghost" id="filterUpcoming" onclick="filterApts('upcoming')" style="border:1.5px solid var(--color-border);">Upcoming</button>
+                        <button class="btn btn-sm btn-ghost" id="filterAvailable" onclick="filterApts('available')" style="border:1.5px solid var(--color-border);">My Slots</button>
+                    </div>
+                    <select id="statusFilter" onchange="applyFilters()" class="form-control" style="max-width:160px;font-size:0.8rem;padding:0.4rem 0.75rem;">
+                        <option value="">All Statuses</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Cancelled">Cancelled</option>
+                        <option value="Available">Available (Open Slots)</option>
+                    </select>
+                </div>
+
+                <!-- Stats Row -->
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem;" class="animate-fadeInUp animate-delay-100">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:color-mix(in srgb,var(--c-50) 60%,#fff);color:var(--c-500);">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Total Booked</p>
+                            <p class="stat-value" id="statTotal">—</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#fee2e2;color:#dc2626;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Pending</p>
+                            <p class="stat-value" id="statPending" style="color:#dc2626;">—</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#dcfce7;color:#16a34a;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Confirmed</p>
+                            <p class="stat-value" id="statConfirmed" style="color:#16a34a;">—</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#e0e7ff;color:#4f46e5;">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Open Slots</p>
+                            <p class="stat-value" id="statAvailable" style="color:#4f46e5;">—</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments List -->
+                <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;" class="animate-fadeInUp animate-delay-200">
+                    <div id="appointmentsList" style="padding:0.5rem 0;">
+                        <div style="padding:2rem;text-align:center;color:var(--color-text-muted);">
+                            <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i>
+                            <p>Loading schedule...</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /body -->
+        </main>
+    </div>
+
+    <!-- Prescribe Medication Modal -->
+    <div id="prescribeModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-xl font-bold text-gray-800 mb-1">Add Prescription</h2>
+            <p id="prescribePatientName" class="text-sm text-gray-500 mb-4">Patient: —</p>
+            <form id="prescribeForm" class="space-y-4">
+                <input type="hidden" id="prescribePatientId">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Medication</label>
+                    <select id="prescribeMed" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                        <option value="">Select medication...</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Dosage</label>
+                    <input type="text" id="prescribeDosage" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="e.g. 500mg" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Frequency</label>
+                    <input type="text" id="prescribeFreq" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="e.g. Twice daily" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Duration</label>
+                    <input type="text" id="prescribeDuration" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="e.g. 7 days">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Instructions</label>
+                    <textarea id="prescribeInstructions" class="w-full px-4 py-2 border border-gray-300 rounded-lg" rows="2" placeholder="e.g. Take after meals"></textarea>
+                </div>
+                <div id="prescribeError" class="hidden bg-red-50 text-red-700 px-3 py-2 rounded text-sm"></div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="hidePrescribeModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg">Cancel</button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-lg">Add Prescription</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Schedule Slot Modal -->
+    <div id="addSlotModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Add Available Slot</h2>
+            <form id="addSlotForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Date</label>
+                    <input type="date" id="slotDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Time</label>
+                    <input type="time" id="slotTime" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Purpose/Notes</label>
+                    <input type="text" id="slotPurpose" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="General consultation">
+                </div>
+                <div id="slotError" class="hidden bg-red-50 text-red-700 px-3 py-2 rounded text-sm"></div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="hideAddSlotModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg">Cancel</button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-lg">Add Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Role guard: only doctors allowed
+        (function() {
+            const hospital = Storage.getHospital();
+            if (hospital) {
+                window.location.href = 'hospital-profile.html';
+                return;
+            }
+            const doctor = Storage.getDoctor();
+            if (!doctor) {
+                window.location.href = 'login.html';
+                return;
+            }
+        })();
+
+        const doctor = Storage.getDoctor() || { name: 'Doctor', specialization: 'General' };
+        const doctorId = doctor.id;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doctor.name || 'Doctor');
+            document.getElementById('sidebarDoctorSpec').textContent = doctor.specialization || 'General Physician';
+            document.getElementById('slotDate').min = new Date().toISOString().split('T')[0];
+            loadScheduleData();
+        });
+
+        let allAppointments = [];
+        let currentFilter = 'all';
+
+        async function loadScheduleData() {
+            if (!doctorId) {
+                UI.showError('Doctor ID not found. Please log in again.');
+                return;
+            }
+            try {
+                const appointments = await API.getAppointmentsByDoctor(doctorId).catch(() => []);
+                allAppointments = appointments || [];
+                updateStats();
+                applyFilters();
+            } catch (err) {
+                console.error('Schedule load error:', err);
+                UI.showError('Failed to load schedule data.');
+            }
+        }
+
+        function updateStats() {
+            const booked = allAppointments.filter(a => a.status !== 'Available' && a.status !== 'Cancelled');
+            const pending = allAppointments.filter(a => a.status === 'Pending');
+            const confirmed = allAppointments.filter(a => a.status === 'Confirmed');
+            const available = allAppointments.filter(a => a.status === 'Available');
+
+            document.getElementById('statTotal').textContent = booked.length;
+            document.getElementById('statPending').textContent = pending.length;
+            document.getElementById('statConfirmed').textContent = confirmed.length;
+            document.getElementById('statAvailable').textContent = available.length;
+        }
+
+        function filterApts(type) {
+            currentFilter = type;
+            document.querySelectorAll('[id^="filter"]').forEach(btn => {
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--color-text)';
+                btn.style.border = '1.5px solid var(--color-border)';
+            });
+            const activeBtn = document.getElementById('filter' + type.charAt(0).toUpperCase() + type.slice(1));
+            if (activeBtn) {
+                activeBtn.style.background = 'var(--c-500)';
+                activeBtn.style.color = '#fff';
+                activeBtn.style.border = '1.5px solid var(--c-500)';
+            }
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const list = document.getElementById('appointmentsList');
+            const statusFilter = document.getElementById('statusFilter').value;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let filtered = [...allAppointments];
+
+            // Date filter
+            if (currentFilter === 'today') {
+                filtered = filtered.filter(a => {
+                    if (!a.appointmentDate) return false;
+                    const d = new Date(a.appointmentDate);
+                    return d.toDateString() === today.toDateString();
+                });
+            } else if (currentFilter === 'upcoming') {
+                filtered = filtered.filter(a => {
+                    if (!a.appointmentDate) return false;
+                    const d = new Date(a.appointmentDate);
+                    return d >= today;
+                });
+            } else if (currentFilter === 'available') {
+                filtered = filtered.filter(a => a.status === 'Available');
+            }
+
+            // Status filter
+            if (statusFilter) {
+                filtered = filtered.filter(a => a.status === statusFilter);
+            }
+
+            // Sort: Available slots first, then by date/time
+            filtered.sort((a, b) => {
+                if (a.status === 'Available' && b.status !== 'Available') return -1;
+                if (a.status !== 'Available' && b.status === 'Available') return 1;
+                const da = a.appointmentDate ? new Date(a.appointmentDate + 'T' + (a.appointmentTime || '00:00')) : new Date(0);
+                const db = b.appointmentDate ? new Date(b.appointmentDate + 'T' + (b.appointmentTime || '00:00')) : new Date(0);
+                return da - db;
+            });
+
+            if (!filtered.length) {
+                list.innerHTML = `
+                    <div style="padding:2.5rem;text-align:center;color:var(--color-text-muted);">
+                        <i class="fas fa-calendar" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;color:var(--c-200);"></i>
+                        <p style="font-weight:600;color:var(--c-900);margin-bottom:0.3rem;">No appointments found</p>
+                        <p style="font-size:0.85rem;margin-bottom:1rem;">You don't have any ${currentFilter === 'today' ? "today's" : currentFilter === 'upcoming' ? 'upcoming' : currentFilter === 'available' ? 'available' : ''} entries.</p>
+                        <button onclick="showAddSlotModal()" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Available Slot</button>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(apt => {
+                const date = apt.appointmentDate ? new Date(apt.appointmentDate).toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' }) : 'TBD';
+                const time = apt.appointmentTime ? apt.appointmentTime.substring(0, 5) : '--:--';
+                const isAvailable = apt.status === 'Available';
+                const rowClass = isAvailable ? 'slot-row' : 'apt-row';
+                const statusClass = apt.status === 'Confirmed' ? 'status-confirmed' : apt.status === 'Pending' ? 'status-pending' : apt.status === 'Cancelled' ? 'status-cancelled' : isAvailable ? 'status-confirmed' : 'status-scheduled';
+                const statusStyle = isAvailable ? 'background:#dcfce7;color:#16a34a;' : '';
+                const typeIcon = '';
+
+                let title, subtitle;
+                if (isAvailable) {
+                    title = '<span style="color:#16a34a;font-weight:700;">Available Slot</span>';
+                    subtitle = `${apt.purpose || 'Open for booking'}`;
+                } else {
+                    const patientName = apt.patient ? apt.patient.fullName : (apt.patientName || 'Patient');
+                    title = `<span style="font-weight:700;color:var(--c-900);">${patientName}</span> ${typeIcon}`;
+                    subtitle = `${apt.reason || apt.purpose || 'Consultation'}`;
+                }
+
+                return `<div class="${rowClass}" style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;">
+                    <div style="display:flex;align-items:center;gap:0.875rem;">
+                        <div style="width:3.5rem;text-align:center;background:${isAvailable ? '#dcfce7' : 'var(--c-50)'};border-radius:var(--radius-md);padding:0.35rem 0;flex-shrink:0;">
+                            <p style="font-size:0.75rem;font-weight:700;color:${isAvailable ? '#16a34a' : 'var(--c-700)'};">${date.split(' ')[0]}</p>
+                            <p style="font-size:0.85rem;font-weight:800;color:${isAvailable ? '#16a34a' : 'var(--c-900)'};">${date.split(' ')[1] || ''} ${date.split(' ')[2] || ''}</p>
+                            <p style="font-size:0.7rem;color:var(--color-text-muted);">${time}</p>
+                        </div>
+                        <div>
+                            <p style="font-size:0.875rem;">${title}</p>
+                            <p style="font-size:0.78rem;color:var(--color-text-muted);">${subtitle}</p>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0;">
+                        <span class="status-badge ${statusClass}" style="${statusStyle}">${apt.status || 'Scheduled'}</span>
+                        ${!isAvailable && apt.status !== 'Cancelled' ? `
+                            <button onclick="openPrescribeModal(${apt.id}, ${apt.patient?.id || 'null'}, '${(apt.patient?.fullName || apt.patientName || 'Patient').replace(/'/g, "\\'")}')" class="btn btn-ghost btn-sm" style="color:#4f46e5;font-size:0.75rem;" title="Prescribe medication"><i class="fas fa-prescription"></i></button>
+                            <select onchange="updateAptStatus(${apt.id}, this.value)" class="form-control" style="font-size:0.75rem;padding:0.25rem 0.5rem;max-width:110px;">
+                                <option value="" disabled selected>Update</option>
+                                <option value="Confirmed">Confirm</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Completed">Complete</option>
+                                <option value="Cancelled">Cancel</option>
+                            </select>
+                        ` : ''}
+                        ${isAvailable ? `<button onclick="deleteSlot(${apt.id})" class="btn btn-ghost btn-sm" style="color:var(--color-danger);font-size:0.75rem;" title="Remove slot"><i class="fas fa-trash"></i></button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function updateAptStatus(id, status) {
+            try {
+                await API.updateAppointmentStatus(id, status);
+                UI.showSuccess('Status updated to ' + status);
+                await loadScheduleData();
+            } catch (err) {
+                UI.showError(err.message || 'Failed to update status.');
+            }
+        }
+
+        async function deleteSlot(id) {
+            if (!confirm('Remove this available slot?')) return;
+            try {
+                await API.deleteAppointment(id);
+                UI.showSuccess('Slot removed.');
+                await loadScheduleData();
+            } catch (err) {
+                UI.showError(err.message || 'Failed to remove slot.');
+            }
+        }
+
+        // ─── Add Schedule Slot ─────────────────────────────────────────────────
+        function showAddSlotModal() {
+            document.getElementById('addSlotModal').classList.remove('hidden');
+            document.getElementById('slotError').classList.add('hidden');
+        }
+
+        function hideAddSlotModal() {
+            document.getElementById('addSlotModal').classList.add('hidden');
+        }
+
+        document.getElementById('addSlotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById('slotError');
+            errorEl.classList.add('hidden');
+
+            const data = {
+                doctorId: doctorId,
+                appointmentDate: document.getElementById('slotDate').value,
+                appointmentTime: document.getElementById('slotTime').value + ':00',
+                consultationType: 'Offline',
+                purpose: document.getElementById('slotPurpose').value || 'Available slot',
+                status: 'Available'
+            };
+
+            try {
+                await API.createAppointment(data);
+                UI.showSuccess('Slot added successfully!');
+                hideAddSlotModal();
+                document.getElementById('addSlotForm').reset();
+                await loadScheduleData();
+            } catch (err) {
+                errorEl.textContent = err.message || 'Failed to add slot.';
+                errorEl.classList.remove('hidden');
+            }
+        });
+
+        // ─── Prescription Modal ────────────────────────────────────────────────
+        async function openPrescribeModal(aptId, patientId, patientName) {
+            if (!patientId) { UI.showError('Patient ID not available for this appointment.'); return; }
+            document.getElementById('prescribePatientId').value = patientId;
+            document.getElementById('prescribePatientName').textContent = 'Patient: ' + patientName;
+            document.getElementById('prescribeError').classList.add('hidden');
+            document.getElementById('prescribeForm').reset();
+            document.getElementById('prescribeModal').classList.remove('hidden');
+
+            // Load medications dropdown
+            const medSelect = document.getElementById('prescribeMed');
+            medSelect.innerHTML = '<option value="">Select medication...</option>';
+            try {
+                const meds = await API.getMedications();
+                if (meds && meds.length) {
+                    meds.forEach(m => {
+                        const opt = document.createElement('option');
+                        opt.value = m.id;
+                        opt.textContent = m.name + (m.dosage ? ' (' + m.dosage + ')' : '');
+                        medSelect.appendChild(opt);
+                    });
+                }
+            } catch (e) { console.error('Failed to load medications:', e); }
+        }
+
+        function hidePrescribeModal() {
+            document.getElementById('prescribeModal').classList.add('hidden');
+        }
+
+        document.getElementById('prescribeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('prescribeError');
+            errEl.classList.add('hidden');
+
+            const medId = parseInt(document.getElementById('prescribeMed').value);
+            if (!medId) { errEl.textContent = 'Please select a medication.'; errEl.classList.remove('hidden'); return; }
+
+            const payload = {
+                patient: { id: parseInt(document.getElementById('prescribePatientId').value) },
+                doctor: { id: doctorId },
+                medication: { id: medId },
+                dosage: document.getElementById('prescribeDosage').value,
+                frequency: document.getElementById('prescribeFreq').value,
+                duration: document.getElementById('prescribeDuration').value,
+                instructions: document.getElementById('prescribeInstructions').value,
+                active: true
+            };
+
+            try {
+                await API.createPrescription(payload);
+                UI.showSuccess('Prescription added successfully!');
+                hidePrescribeModal();
+            } catch (err) {
+                errEl.textContent = err.message || 'Failed to add prescription.';
+                errEl.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+

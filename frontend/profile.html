@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile � Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); }
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+            z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .modal-panel {
+            background: #fff; border-radius: var(--radius-xl); width: 100%; max-width: 28rem;
+            max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-xl);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Common Navbar -->
+    <aside class="sidebar no-print">
+            <div class="sidebar-header">
+                <a href="doctor-dashboard.html" class="cura-logo" style="color:#fff;font-size:1.2rem;text-decoration:none;">
+                    <span class="logo-icon" style="background:rgba(255,255,255,0.15);box-shadow:none;">
+                        <i class="fas fa-heartbeat animate-heartbeat"></i>
+                    </span>
+                    Cura<span style="color:var(--c-200);"></span>
+                </a>
+                <p style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:500;letter-spacing:0.04em;">DOCTOR PORTAL</p>
+            </div>
+
+            <!-- Doctor info pill -->
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <div style="width:2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-200));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-user-md" style="color:#fff;font-size:1rem;"></i>
+                    </div>
+                    <div style="min-width:0;">
+                        <p id="sidebarDoctorName" style="font-size:0.875rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dr. Doctor</p>
+                        <p id="sidebarDoctorSpec" style="font-size:0.72rem;color:rgba(255,255,255,0.45);">General Physician</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="doctor-dashboard.html" class="sidebar-link active">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </a>
+                <a href="patients.html" class="sidebar-link">
+                    <i class="fas fa-users"></i><span>Patients</span>
+                </a>
+<a href="doctor-appointments.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i><span>Schedules</span>
+                </a>
+                <a href="medications.html" class="sidebar-link">
+                    <i class="fas fa-pills"></i><span>Medications</span>
+                </a>
+                
+                <a href="reviews.html" class="sidebar-link">
+                    <i class="fas fa-star"></i><span>Reviews</span>
+                </a>
+
+                <div style="margin:1rem 1.25rem 0.5rem;border-top:1px solid rgba(255,255,255,0.07);"></div>
+                <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:0 1.25rem 0.4rem;text-transform:uppercase;">Account</p>
+
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
+                <a href="setting.html" class="sidebar-link">
+                    <i class="fas fa-cog"></i><span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="sidebar-link" style="width:100%;color:rgba(220,38,38,0.8);">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </button>
+            </div>
+        </aside> 
+
+    <!-- Main -->
+    <div style="max-width:800px;margin:0 auto;padding:2rem 1.5rem;">
+        <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;" class="animate-fadeInUp">
+
+            <!-- Header -->
+            <div style="padding:1.75rem 2rem;border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <div id="profileAvatar" style="width:4rem;height:4rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;flex-shrink:0;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h2 id="profileName" style="font-size:1.35rem;font-weight:800;color:var(--c-900);">Loading�</h2>
+                        <p id="profileSubtitle" style="font-size:0.85rem;color:var(--color-text-muted);">�</p>
+                    </div>
+                </div>
+                <button onclick="showEditModal()" class="btn btn-primary btn-sm"><i class="fas fa-edit" style="margin-right:0.3rem;"></i>Edit Profile</button>
+            </div>
+
+            <!-- Details Grid -->
+            <div id="profileDetails" style="padding:1.5rem 2rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <p style="grid-column:1/-1;color:var(--color-text-muted);text-align:center;padding:1rem;">Loading profile data�</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editModal" class="modal-overlay hidden">
+        <div class="modal-panel" style="max-width:32rem;">
+            <div style="padding:1.5rem 1.75rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="font-size:1rem;font-weight:800;color:var(--c-900);">Edit Profile</h3>
+                <button onclick="hideEditModal()" style="background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:1.1rem;"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="padding:1.5rem 1.75rem;">
+                <form id="editForm" class="space-y-4">
+                    <!-- Patient Fields -->
+                    <div id="patientFields">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                            <div><label class="form-label">Full Name</label><input type="text" id="epName" class="form-control" required></div>
+                            <div><label class="form-label">Email</label><input type="email" id="epEmail" class="form-control" required></div>
+                            <div><label class="form-label">Age</label><input type="number" id="epAge" class="form-control"></div>
+                            <div>
+                                <label class="form-label">Gender</label>
+                                <select id="epGender" class="form-control">
+                                    <option value="">Select</option><option>Male</option><option>Female</option><option>Other</option>
+                                </select>
+                            </div>
+                            <div><label class="form-label">Contact Number</label><input type="text" id="epContact" class="form-control"></div>
+                            <div>
+                                <label class="form-label">Blood Group</label>
+                                <select id="epBlood" class="form-control">
+                                    <option value="">Select</option>
+                                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                    <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:1rem;"><label class="form-label">Address</label><input type="text" id="epAddress" class="form-control"></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+                            <div><label class="form-label">Emergency Contact</label><input type="text" id="epEmergency" class="form-control"></div>
+                            <div><label class="form-label">Allergies</label><input type="text" id="epAllergies" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Fields -->
+                    <div id="doctorFields" style="display:none;">
+                        <div><label class="form-label">Name</label><input type="text" id="edName" class="form-control" required></div>
+                        <div style="margin-top:1rem;">
+                            <label class="form-label">Specialization</label>
+                            <select id="edSpec" class="form-control">
+                                <option>General Physician</option><option>Cardiology</option><option>Neurology</option>
+                                <option>Pediatrics</option><option>Orthopedics</option><option>Dermatology</option>
+                                <option>Gynecology</option><option>Ophthalmology</option>
+                            </select>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+                            <div><label class="form-label">Email</label><input type="email" id="edEmail" class="form-control"></div>
+                            <div><label class="form-label">Phone</label><input type="text" id="edPhone" class="form-control"></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+                            <div><label class="form-label">Qualification</label><input type="text" id="edQual" class="form-control"></div>
+                            <div><label class="form-label">Experience (Years)</label><input type="number" id="edExp" class="form-control"></div>
+                        </div>
+                        <div style="margin-top:1rem;display:flex;align-items:center;gap:0.5rem;">
+                            <input type="checkbox" id="edAvail" class="w-4 h-4"><label for="edAvail" class="text-sm text-gray-700">Available for Appointments</label>
+                        </div>
+                    </div>
+
+                    <div id="editError" class="alert alert-danger hidden"></div>
+                    <div style="display:flex;gap:0.875rem;margin-top:0.5rem;">
+                        <button type="button" onclick="hideEditModal()" class="btn btn-ghost" style="flex:1;border:1.5px solid var(--color-border);">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="flex:2;"><i class="fas fa-save"></i> Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let currentRole = null;
+        let currentId = null;
+        let currentData = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+            // CRITICAL FIX: Always check and use the explicitly stored role first to prevent cross-role issues!
+            // This is the main fix for: clicking Profile in patient dashboard navigates to doctor dashboard
+            
+            let userRole = localStorage.getItem('cura_user_role');
+            let doctor = Storage.getDoctor();
+            let user = Storage.getUser();
+            let hospital = Storage.getHospital();
+
+            // Resolve role if not explicitly set - prioritize by which data exists (but still prefer explicit)
+            if (!userRole) {
+                if (doctor && !user) {
+                    userRole = 'DOCTOR';
+                } else if (user && !doctor) {
+                    userRole = 'PATIENT';
+                } else if (hospital) {
+                    userRole = 'HOSPITAL';
+                }
+            }
+
+            // PATIENT ACCESS: If explicit role is PATIENT, ALWAYS show patient profile regardless of other data
+            if (userRole === 'PATIENT') {
+                if (!user) {
+                    // No patient data - redirect to login to re-authenticate
+                    localStorage.removeItem('cura_user_role');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                // Show patient profile
+                currentRole = 'PATIENT';
+                currentId = user.id;
+                updateNavForPatient(user);
+                loadPatientProfile(user);
+                return;
+            }
+
+            // DOCTOR ACCESS: If explicit role is DOCTOR
+            if (userRole === 'DOCTOR') {
+                if (!doctor) {
+                    // No doctor data - redirect to login
+                    localStorage.removeItem('cura_user_role');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                // Show doctor profile  
+                currentRole = 'DOCTOR';
+                currentId = doctor.id;
+                updateNavForDoctor();
+                
+                // Update sidebar info
+                if (document.getElementById('sidebarDoctorName')) {
+                    document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doctor.name || 'Doctor');
+                }
+                if (document.getElementById('sidebarDoctorSpec')) {
+                    document.getElementById('sidebarDoctorSpec').textContent = doctor.specialization || 'General Physician';
+                }
+                
+                loadDoctorProfile(doctor);
+                return;
+            }
+
+            // HOSPITAL ACCESS
+            if (userRole === 'HOSPITAL' && hospital) {
+                window.location.href = 'hospital-profile.html';
+                return;
+            }
+
+            // FALLBACK: If we get here without explicit role, try legacy detection
+            // If we have both doctor AND user, prioritize by last role used
+            if (doctor && user) {
+                // We have conflicting data - check which was used last based on current URL or just default to patient
+                // Default to patient if no indication
+                localStorage.setItem('cura_user_role', 'PATIENT');
+                currentRole = 'PATIENT';
+                currentId = user.id;
+                updateNavForPatient(user);
+                loadPatientProfile(user);
+            } else if (doctor) {
+                localStorage.setItem('cura_user_role', 'DOCTOR');
+                currentRole = 'DOCTOR';
+                currentId = doctor.id;
+                updateNavForDoctor();
+                loadDoctorProfile(doctor);
+            } else if (user) {
+                localStorage.setItem('cura_user_role', 'PATIENT');
+                currentRole = 'PATIENT';
+                currentId = user.id;
+                updateNavForPatient(user);
+                loadPatientProfile(user);
+            } else if (hospital) {
+                window.location.href = 'hospital-profile.html';
+            } else {
+                // No session at all
+                window.location.href = 'login.html';
+            }
+        });
+
+        function updateNavForPatient(user) {
+            const navUserName = document.getElementById('navUserName');
+            if (navUserName) navUserName.textContent = user.fullName || user.name || 'Patient';
+        }
+
+        function updateNavForDoctor() {
+            const nav = document.getElementById('desktopNav');
+            if (!nav) return;
+            nav.innerHTML =
+                '<a href="doctor-dashboard.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-home" style="margin-right:0.3rem;"></i>Dashboard</a>' +
+                '<a href="patients.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-users" style="margin-right:0.3rem;"></i>Patients</a>' +
+                '<a href="doctor-appointments.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-calendar" style="margin-right:0.3rem;"></i>Appointments</a>' +
+                '<a href="profile.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;background:color-mix(in srgb,var(--c-500) 10%,#fff);color:var(--c-700);"><i class="fas fa-user-circle" style="margin-right:0.3rem;"></i>Profile</a>';
+        }
+
+        // --------------------------------------
+        //  PATIENT PROFILE
+        // --------------------------------------
+        async function loadPatientProfile(user) {
+            document.getElementById('profileAvatar').style.background = 'linear-gradient(135deg,#16a34a,#059669)';
+            document.getElementById('profileName').textContent = user.fullName || user.name || 'Patient';
+            document.getElementById('profileSubtitle').textContent = user.email || '';
+
+            let patient = user;
+            try {
+                if (user.id && !isNaN(user.id)) {
+                    const data = await API.getPatient(user.id);
+                    if (data) patient = data;
+                }
+            } catch (e) {}
+            currentData = patient;
+
+            const fields = [
+                { label: 'Age', value: patient.age },
+                { label: 'Gender', value: patient.gender },
+                { label: 'Contact', value: patient.contactNumber || patient.phone },
+                { label: 'Blood Group', value: patient.bloodGroup },
+                { label: 'Address', value: patient.address },
+                { label: 'Emergency Contact', value: patient.emergencyContact },
+                { label: 'Allergies', value: patient.allergies },
+                { label: 'Current Medications', value: patient.currentMedications }
+            ];
+
+            document.getElementById('profileDetails').innerHTML = fields.map(f => `
+                <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem 1rem;">
+                    <p style="font-size:0.7rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">${f.label}</p>
+                    <p style="font-size:0.9rem;font-weight:700;color:var(--c-900);margin-top:0.15rem;">${f.value || 'N/A'}</p>
+                </div>
+            `).join('');
+        }
+
+        // --------------------------------------
+        //  DOCTOR PROFILE
+        // --------------------------------------
+        async function loadDoctorProfile(doc) {
+            document.getElementById('profileAvatar').style.background = 'linear-gradient(135deg,var(--c-500),var(--c-700))';
+            document.getElementById('profileName').textContent = 'Dr. ' + (doc.name || '');
+            document.getElementById('profileSubtitle').textContent = doc.specialization || 'Doctor';
+            
+            // Also update sidebar if it exists
+            if (document.getElementById('sidebarDoctorName')) {
+                document.getElementById('sidebarDoctorName').textContent = 'Dr. ' + (doc.name || 'Doctor');
+            }
+            if (document.getElementById('sidebarDoctorSpec')) {
+                document.getElementById('sidebarDoctorSpec').textContent = doc.specialization || 'General Physician';
+            }
+
+            let doctor = doc;
+            try {
+                const data = await API.getDoctorByDoctorId(doc.doctorId);
+                if (data) doctor = data;
+            } catch (e) {}
+            currentData = doctor;
+            currentId = doctor.id;
+
+            const fields = [
+                { label: 'Specialization', value: doctor.specialization },
+                { label: 'Hospital', value: doctor.hospital },
+                { label: 'Email', value: doctor.email },
+                { label: 'Phone', value: doctor.phone },
+                { label: 'Qualification', value: doctor.qualification },
+                { label: 'Experience', value: doctor.experienceYears != null ? doctor.experienceYears + ' years' : null },
+                { label: 'Status', value: doctor.available !== false ? 'Available' : 'Unavailable', color: doctor.available !== false ? 'var(--color-success)' : 'var(--color-danger)' },
+                { label: 'Doctor ID', value: doctor.doctorId }
+            ];
+
+            document.getElementById('profileDetails').innerHTML = fields.map(f => `
+                <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem 1rem;">
+                    <p style="font-size:0.7rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">${f.label}</p>
+                    <p style="font-size:0.9rem;font-weight:700;color:${f.color || 'var(--c-900)'};margin-top:0.15rem;">${f.value || 'N/A'}</p>
+                </div>
+            `).join('');
+        }
+
+        // --------------------------------------
+        //  EDIT MODAL
+        // --------------------------------------
+        function showEditModal() {
+            document.getElementById('editError').classList.add('hidden');
+            const patientFields = document.getElementById('patientFields');
+            const doctorFields  = document.getElementById('doctorFields');
+            const epName  = document.getElementById('epName');
+            const epEmail = document.getElementById('epEmail');
+            const edName  = document.getElementById('edName');
+
+            if (currentRole === 'PATIENT') {
+                patientFields.style.display = 'block';
+                doctorFields.style.display  = 'none';
+                epName.required  = true;
+                epEmail.required = true;
+                edName.required  = false;
+
+                const p = currentData || {};
+                epName.value  = p.fullName || p.name || '';
+                epEmail.value = p.email || '';
+                document.getElementById('epAge').value      = p.age || '';
+                document.getElementById('epGender').value   = p.gender || '';
+                document.getElementById('epContact').value  = p.contactNumber || p.phone || '';
+                document.getElementById('epBlood').value    = p.bloodGroup || '';
+                document.getElementById('epAddress').value  = p.address || '';
+                document.getElementById('epEmergency').value = p.emergencyContact || '';
+                document.getElementById('epAllergies').value = p.allergies || '';
+            } else {
+                patientFields.style.display = 'none';
+                doctorFields.style.display  = 'block';
+                epName.required  = false;
+                epEmail.required = false;
+                edName.required  = true;
+
+                const d = currentData || {};
+                edName.value = d.name || '';
+                document.getElementById('edSpec').value  = d.specialization || 'General Physician';
+                document.getElementById('edEmail').value = d.email || '';
+                document.getElementById('edPhone').value = d.phone || '';
+                document.getElementById('edQual').value  = d.qualification || '';
+                document.getElementById('edExp').value   = d.experienceYears || '';
+                document.getElementById('edAvail').checked = d.available !== false;
+            }
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function hideEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('editError');
+            errEl.classList.add('hidden');
+
+            try {
+                if (currentRole === 'PATIENT') {
+                    const payload = {
+                        fullName: document.getElementById('epName').value,
+                        email: document.getElementById('epEmail').value,
+                        age: parseInt(document.getElementById('epAge').value) || null,
+                        gender: document.getElementById('epGender').value,
+                        contactNumber: document.getElementById('epContact').value,
+                        bloodGroup: document.getElementById('epBlood').value,
+                        address: document.getElementById('epAddress').value,
+                        emergencyContact: document.getElementById('epEmergency').value,
+                        allergies: document.getElementById('epAllergies').value
+                    };
+                    
+                    // Call API first
+                    const updatedPatient = await API.updatePatient(currentId, payload);
+                    
+                    // Update localStorage with new user data - use PAYLOAD values, not stale user
+                    const user = Storage.getUser();
+                    if (user) {
+                        user.fullName = payload.fullName;
+                        user.email = payload.email;
+                        user.age = payload.age;
+                        user.gender = payload.gender;
+                        user.contactNumber = payload.contactNumber;
+                        user.bloodGroup = payload.bloodGroup;
+                        user.address = payload.address;
+                        user.emergencyContact = payload.emergencyContact;
+                        user.allergies = payload.allergies;
+                        Storage.setUser(user);
+                    }
+                    
+UI.showSuccess('Profile updated successfully!');
+                    
+                    // Update currentData with API response or payload
+                    currentData = updatedPatient && typeof updatedPatient === 'object' ? updatedPatient : { ...currentData, ...payload };
+                    
+                    // Update display name in header
+                    document.getElementById('profileName').textContent = payload.fullName || 'Patient';
+                    document.getElementById('profileSubtitle').textContent = payload.email || '';
+                    
+                    // Close modal and reload page to reflect changes
+                    hideEditModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    const payload = {
+                        name: document.getElementById('edName').value,
+                        specialization: document.getElementById('edSpec').value,
+                        email: document.getElementById('edEmail').value,
+                        phone: document.getElementById('edPhone').value,
+                        qualification: document.getElementById('edQual').value,
+                        experienceYears: parseInt(document.getElementById('edExp').value) || 0,
+                        available: document.getElementById('edAvail').checked
+                    };
+                    
+                    // Call API first
+                    const updatedDoctor = await API.updateDoctor(currentId, payload);
+                    
+                    // Update localStorage with new doctor data - use PAYLOAD values
+                    const storedDoctor = Storage.getDoctor();
+                    if (storedDoctor) {
+                        storedDoctor.name = payload.name;
+                        storedDoctor.specialization = payload.specialization;
+                        storedDoctor.email = payload.email;
+                        storedDoctor.phone = payload.phone;
+                        storedDoctor.qualification = payload.qualification;
+                        storedDoctor.experienceYears = payload.experienceYears;
+                        storedDoctor.available = payload.available;
+                        Storage.setDoctor(storedDoctor);
+                    }
+
+UI.showSuccess('Profile updated successfully!');
+
+                    // Update currentData with API response or payload
+                    currentData = updatedDoctor && typeof updatedDoctor === 'object' ? updatedDoctor : { ...currentData, ...payload };
+                    
+                    // Update display name in header
+                    document.getElementById('profileName').textContent = 'Dr. ' + (payload.name || '');
+                    document.getElementById('profileSubtitle').textContent = payload.specialization || 'Doctor';
+                    
+                    // Close modal and reload page to reflect changes
+                    hideEditModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                }
+            } catch (err) {
+                errEl.textContent = err.message || 'Failed to update profile.';
+                errEl.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+

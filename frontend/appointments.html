@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            blue:   { 50:'#eef4f4', 100:'#d4ddd4', 200:'#b3c8b4', 300:'#8fae90', 400:'#6e957f', 500:'#527a7a', 600:'#527a7a', 700:'#2e4f5a', 800:'#243040', 900:'#1a2430' },
+            indigo: { 50:'#eef4f4', 100:'#d4ddd4', 500:'#527a7a', 600:'#527a7a', 700:'#2e4f5a', 800:'#243040' },
+            green:  { 50:'#eef4f0', 100:'#d4ddd4', 200:'#b3c8b4', 500:'#8fae90', 600:'#527a7a', 700:'#2e4f5a', 800:'#243040' },
+            teal:   { 50:'#eef4f4', 100:'#d4ddd4', 500:'#527a7a', 600:'#527a7a', 700:'#2e4f5a' },
+            purple: { 50:'#eef4f4', 100:'#d4ddd4', 400:'#8fae90', 500:'#527a7a', 600:'#2e4f5a', 700:'#243040' },
+        }}}}
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-md px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-4">
+            <a href="doctor-dashboard.html" class="text-gray-500 hover:text-blue-600"><i class="fas fa-arrow-left mr-1"></i>Back</a>
+            <span class="text-xl font-bold text-blue-600">Appointments</span>
+        </div>
+        <a href="hospitals.html" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+            <i class="fas fa-plus mr-1"></i>New Appointment
+        </a>
+    </nav>
+
+    <div class="max-w-5xl mx-auto px-4 py-8">
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-800">All Appointments</h2>
+                <div class="flex gap-2">
+                    <select id="statusFilter" class="border rounded-lg px-3 py-2 text-sm text-gray-600 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">All Status</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Scheduled">Scheduled</option>
+                    </select>
+                </div>
+            </div>
+            <div id="appointmentsList" class="divide-y divide-gray-100">
+                <div class="p-6 text-center text-gray-500">Loading appointments...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', loadAppointments);
+        document.getElementById('statusFilter').addEventListener('change', loadAppointments);
+
+        async function loadAppointments() {
+            const list = document.getElementById('appointmentsList');
+            const filter = document.getElementById('statusFilter').value;
+            try {
+                let appointments = await API.getAppointments();
+                if (filter) appointments = appointments.filter(a => a.status === filter);
+                if (!appointments.length) {
+                    list.innerHTML = '<div class="p-6 text-center text-gray-500">No appointments found.</div>';
+                    return;
+                }
+                list.innerHTML = appointments.map(apt => `
+                    <div class="p-5 flex items-center justify-between hover:bg-gray-50">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-800">${apt.patientName || 'Patient'}</p>
+                                <p class="text-sm text-gray-500">${apt.appointmentDate || ''} at ${apt.appointmentTime || ''}</p>
+                                <p class="text-sm text-gray-500">${apt.reason || 'Consultation'}</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-sm font-medium ${getStatusClass(apt.status)}">${apt.status || 'Pending'}</span>
+                    </div>
+                `).join('');
+            } catch(e) {
+                list.innerHTML = '<div class="p-6 text-center text-gray-500">Failed to load appointments.</div>';
+            }
+        }
+
+        function getStatusClass(status) {
+            const map = { 'Confirmed':'bg-green-100 text-green-800', 'Pending':'bg-yellow-100 text-yellow-800', 'Scheduled':'bg-blue-100 text-blue-800', 'Emergency':'bg-red-100 text-red-800' };
+            return map[status] || 'bg-gray-100 text-gray-700';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Emergency Cases — Cura Doctor Portal">
+    <title>Emergency Cases — Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); }
+
+        @keyframes pulse-danger {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.35); }
+            60%       { box-shadow: 0 0 0 12px rgba(220,38,38,0); }
+        }
+        .pulse-danger { animation: pulse-danger 2s ease-out infinite; }
+    </style>
+</head>
+<body>
+
+    <!-- Emergency Navbar -->
+    <nav style="background:var(--color-danger);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(220,38,38,0.3);">
+        <div style="max-width:1100px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:1rem;">
+                <a href="doctor-dashboard.html" style="color:rgba(255,255,255,0.8);font-size:0.875rem;display:flex;align-items:center;gap:0.4rem;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+                <span style="color:rgba(255,255,255,0.3);">|</span>
+                <div style="display:flex;align-items:center;gap:0.625rem;">
+                    <div style="width:2rem;height:2rem;background:rgba(255,255,255,0.15);border-radius:0.5rem;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-ambulance" style="color:#fff;font-size:0.9rem;"></i>
+                    </div>
+                    <h1 style="font-size:1.05rem;font-weight:800;color:#fff;letter-spacing:-0.01em;">Emergency Cases</h1>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <span id="liveTime" style="font-size:0.8rem;color:rgba(255,255,255,0.65);font-weight:500;font-variant-numeric:tabular-nums;"></span>
+                <span style="background:rgba(255,255,255,0.15);color:#fff;font-size:0.72rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:9999px;border:1px solid rgba(255,255,255,0.25);">
+                    <span id="activeCaseCount">1</span> ACTIVE
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div style="max-width:1100px;margin:0 auto;padding:2rem 1.5rem;">
+
+        <!-- Alert banner -->
+        <div style="background:color-mix(in srgb,var(--color-danger-bg) 60%,#fff);border:1.5px solid color-mix(in srgb,var(--color-danger) 35%,transparent);border-radius:var(--radius-lg);padding:1rem 1.25rem;display:flex;align-items:center;gap:0.875rem;margin-bottom:2rem;" class="animate-fadeInUp">
+            <i class="fas fa-circle" style="color:var(--color-danger);font-size:0.6rem;animation:pulse 1.5s ease-in-out infinite;"></i>
+            <p style="font-size:0.875rem;color:var(--color-danger);font-weight:600;">Live emergency monitoring active — page auto-refreshes every 30 seconds</p>
+            <button onclick="location.reload()" style="margin-left:auto;background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:0.4rem;">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Emergency case cards -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;" class="animate-fadeInUp animate-delay-100">
+
+            <!-- CRITICAL CASE -->
+            <div style="background:#fff;border-radius:var(--radius-xl);border:2px solid var(--color-danger);box-shadow:0 4px 20px rgba(220,38,38,0.12);overflow:hidden;">
+                <div style="background:linear-gradient(135deg,var(--color-danger),#b91c1c);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <div style="width:2.25rem;height:2.25rem;background:rgba(255,255,255,0.15);border-radius:0.5rem;display:flex;align-items:center;justify-content:center;" class="pulse-danger">
+                            <i class="fas fa-exclamation-triangle" style="color:#fff;font-size:0.95rem;"></i>
+                        </div>
+                        <div>
+                            <p style="font-size:0.7rem;color:rgba(255,255,255,0.7);font-weight:600;letter-spacing:0.05em;">CRITICAL — WARD 3</p>
+                            <h3 style="font-size:1rem;font-weight:800;color:#fff;">Active Emergency — Accident Victim</h3>
+                        </div>
+                    </div>
+                    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:0.72rem;font-weight:700;padding:0.3rem 0.75rem;border-radius:9999px;border:1px solid rgba(255,255,255,0.25);">CRITICAL</span>
+                </div>
+                <div style="padding:1.5rem;">
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+                        <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem;">
+                            <p style="font-size:0.72rem;color:var(--color-text-muted);font-weight:600;margin-bottom:0.2rem;">PATIENT</p>
+                            <p style="font-size:0.875rem;font-weight:700;color:var(--c-900);">Unidentified Male</p>
+                        </div>
+                        <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem;">
+                            <p style="font-size:0.72rem;color:var(--color-text-muted);font-weight:600;margin-bottom:0.2rem;">LOCATION</p>
+                            <p style="font-size:0.875rem;font-weight:700;color:var(--c-900);">Ward 3, Bed 12</p>
+                        </div>
+                        <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem;">
+                            <p style="font-size:0.72rem;color:var(--color-text-muted);font-weight:600;margin-bottom:0.2rem;">REPORTED AT</p>
+                            <p style="font-size:0.875rem;font-weight:700;color:var(--c-900);" id="reportedTime">13:00</p>
+                        </div>
+                    </div>
+                    <p style="font-size:0.875rem;color:var(--color-text-muted);line-height:1.65;margin-bottom:1.5rem;">
+                        Road accident victim, critical condition. Multiple fractures, internal bleeding suspected.
+                        Immediate surgical intervention required. Trauma team and OR notified.
+                    </p>
+                    <div style="display:flex;gap:0.875rem;flex-wrap:wrap;">
+                        <button class="btn btn-danger" onclick="callCodeBlue()">
+                            <i class="fas fa-phone"></i> Call Code Blue
+                        </button>
+                        <button class="btn btn-outline" style="border-color:var(--color-danger);color:var(--color-danger);" onclick="viewRecords()">
+                            <i class="fas fa-file-medical"></i> View Records
+                        </button>
+                        <button class="btn btn-ghost" style="margin-left:auto;" onclick="markResolved()">
+                            <i class="fas fa-check-circle" style="color:#16a34a;"></i> Mark Resolved
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODERATE CASE -->
+            <div style="background:#fff;border-radius:var(--radius-xl);border:1.5px solid var(--color-warning-bg);box-shadow:var(--shadow-sm);overflow:hidden;">
+                <div style="background:linear-gradient(135deg,#d97706,#b45309);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        <div style="width:2.25rem;height:2.25rem;background:rgba(255,255,255,0.15);border-radius:0.5rem;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-heart" style="color:#fff;"></i>
+                        </div>
+                        <div>
+                            <p style="font-size:0.7rem;color:rgba(255,255,255,0.7);font-weight:600;letter-spacing:0.05em;">ALERT — WARD 1</p>
+                            <h3 style="font-size:1rem;font-weight:800;color:#fff;">Cardiac Event — Chest Pain</h3>
+                        </div>
+                    </div>
+                    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:0.72rem;font-weight:700;padding:0.3rem 0.75rem;border-radius:9999px;border:1px solid rgba(255,255,255,0.25);">MODERATE</span>
+                </div>
+                <div style="padding:1.5rem;">
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+                        <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem;">
+                            <p style="font-size:0.72rem;color:var(--color-text-muted);font-weight:600;margin-bottom:0.2rem;">PATIENT</p>
+                            <p style="font-size:0.875rem;font-weight:700;color:var(--c-900);">Ravi Shankar, 58</p>
+                        </div>
+                        <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem;">
+                            <p style="font-size:0.72rem;color:var(--color-text-muted);font-weight:600;margin-bottom:0.2rem;">LOCATION</p>
+                            <p style="font-size:0.875rem;font-weight:700;color:var(--c-900);">Ward 1, Bed 4</p>
+                        </div>
+                        <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:0.875rem;">
+                            <p style="font-size:0.72rem;color:var(--color-text-muted);font-weight:600;margin-bottom:0.2rem;">REPORTED AT</p>
+                            <p style="font-size:0.875rem;font-weight:700;color:var(--c-900);">11:45</p>
+                        </div>
+                    </div>
+                    <p style="font-size:0.875rem;color:var(--color-text-muted);line-height:1.65;margin-bottom:1.5rem;">
+                        Patient reports severe chest pain and shortness of breath. ECG ordered. Cardiology team notified and en route.
+                    </p>
+                    <div style="display:flex;gap:0.875rem;flex-wrap:wrap;">
+                        <button class="btn" style="background:#d97706;color:#fff;" onclick="escalateCase()">
+                            <i class="fas fa-arrow-up"></i> Escalate to Critical
+                        </button>
+                        <button class="btn btn-outline" onclick="viewRecords()">
+                            <i class="fas fa-file-medical"></i> View Records
+                        </button>
+                        <button class="btn btn-ghost" style="margin-left:auto;" onclick="markResolved()">
+                            <i class="fas fa-check-circle" style="color:#16a34a;"></i> Mark Resolved
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer note -->
+        <div style="margin-top:2rem;text-align:center;">
+            <a href="doctor-dashboard.html" class="btn btn-ghost" style="color:var(--color-text-muted);">
+                <i class="fas fa-arrow-left"></i> Return to Dashboard
+            </a>
+        </div>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Live clock
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('liveTime').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateTime, 1000); updateTime();
+
+        // Reported time
+        document.getElementById('reportedTime').textContent = new Date(Date.now() - 30 * 60000).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+        // Auto-refresh
+        setTimeout(() => { if (confirm('Refresh to check for new emergency cases?')) location.reload(); }, 30000);
+
+        function callCodeBlue() {
+            alert('Code Blue protocol initiated! All on-call teams notified.');
+        }
+        function viewRecords() {
+            window.location.href = 'patients.html';
+        }
+        function markResolved(btn) {
+            if (confirm('Mark this emergency as resolved?')) {
+                const card = (btn || event.target).closest('[style*="border-radius"]');
+                if (card) { card.style.opacity = '0.5'; card.style.pointerEvents = 'none'; }
+                const count = document.getElementById('activeCaseCount');
+                const n = parseInt(count.textContent) - 1;
+                count.textContent = Math.max(0, n);
+            }
+        }
+        function escalateCase() {
+            alert('Case escalated to Critical priority. Trauma team alerted.');
+        }
+    </script>
+</body>
+</html>

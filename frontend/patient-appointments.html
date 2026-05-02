@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="My Appointments — Cura Patient Portal">
+    <title>My Appointments — Cura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        body { background: var(--color-bg); }
+        .apt-row:hover { background: color-mix(in srgb, var(--c-50) 30%, #fff); }
+        .doctor-card { background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 1rem; display: flex; align-items: flex-start; gap: 1rem; transition: all 0.2s; cursor: pointer; }
+        .doctor-card:hover { border-color: var(--c-500); box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-panel { background: #fff; border-radius: 16px; width: 100%; max-width: 40rem; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .slot-btn { padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--color-border); background: #fff; color: var(--c-700); cursor: pointer; transition: all 0.15s; margin: 2px; }
+        .slot-btn:hover { background: var(--c-500); color: #fff; border-color: var(--c-500); }
+        .slot-btn.selected { background: var(--c-600); color: #fff; border-color: var(--c-600); }
+    </style>
+</head>
+<body>
+
+    <!-- Patient Navbar -->
+    <nav class="navbar-glass no-print" id="patientNav">
+        <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;align-items:center;justify-content:space-between;">
+            <a href="dashboard.html" class="cura-logo">
+                <span class="logo-icon"><i class="fas fa-heartbeat animate-heartbeat"></i></span>
+                Cura<span class="logo-dot"></span>
+            </a>
+            <div style="display:flex;align-items:center;gap:0.25rem;" id="desktopNav">
+                <a href="dashboard.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-home" style="margin-right:0.3rem;"></i>Home</a>
+                <a href="patient-appointments.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;background:color-mix(in srgb,var(--c-500) 10%,#fff);color:var(--c-700);"><i class="fas fa-calendar" style="margin-right:0.3rem;"></i>Appointments</a>
+                <a href="hospitals.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-hospital" style="margin-right:0.3rem;"></i>Hospitals
+                </a>
+                <a href="medications.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-pills" style="margin-right:0.3rem;"></i>Medications
+                </a>
+                <a href="reviews.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;">
+                    <i class="fas fa-star" style="margin-right:0.3rem;"></i>Reviews
+                </a>
+                <a href="patient-profile.html" class="btn btn-ghost btn-sm" style="font-size:0.875rem;"><i class="fas fa-user-circle" style="margin-right:0.3rem;"></i>Profile</a>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.625rem;">
+                <div style="text-align:right;margin-right:0.25rem;">
+                    <p id="navUserName" style="font-size:0.8rem;font-weight:700;color:var(--c-900);">Patient</p>
+                    <p style="font-size:0.7rem;color:var(--color-text-muted);">Patient Account</p>
+                </div>
+                <button onclick="window.location.href='notifications.html'" class="btn btn-ghost btn-sm" style="position:relative;color:var(--c-700);" title="Notifications">
+                    <i class="fas fa-bell" style="font-size:1rem;"></i>
+                    <span id="navAlertBadge" style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-danger);border-radius:50%;display:none;border:1.5px solid #fff;"></span>
+                </button>
+                <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--color-danger);" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem;">
+
+<!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;" class="animate-fadeInUp">
+            <div>
+                <h2 id="pageTitle" style="font-size:1.5rem;font-weight:800;color:var(--c-900);">Find a Doctor</h2>
+                <p id="pageDesc" style="font-size:0.85rem;color:var(--color-text-muted);">Browse and book appointments with available doctors</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+                <button class="btn btn-sm" id="viewDoctorsBtn" onclick="switchView('doctors')" style="background:var(--c-500);color:#fff;">
+                    <i class="fas fa-user-md" style="margin-right:0.4rem;"></i>Find Doctors
+                </button>
+                <button class="btn btn-sm btn-ghost" id="viewApptsBtn" onclick="switchView('appointments')" style="border:1.5px solid var(--color-border);">
+                    <i class="fas fa-calendar" style="margin-right:0.4rem;"></i>My Appointments
+                </button>
+            </div>
+        </div>
+
+        <!-- Doctor Filters -->
+        <div id="doctorFilters" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;" class="animate-fadeInUp animate-delay-100">
+            <select id="docHospitalFilter" onchange="filterDoctors()" class="form-control" style="max-width:180px;font-size:0.8rem;padding:0.4rem 0.75rem;">
+                <option value="">All Hospitals</option>
+            </select>
+            <select id="docSpecialtyFilter" onchange="filterDoctors()" class="form-control" style="max-width:180px;font-size:0.8rem;padding:0.4rem 0.75rem;">
+                <option value="">All Specialties</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="General">General</option>
+                <option value="General Physician">General Physician</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Dermatology">Dermatology</option>
+                <option value="Gynecology">Gynecology</option>
+                <option value="Ophthalmology">Ophthalmology</option>
+            </select>
+
+            <button onclick="filterDoctors()" class="btn btn-sm btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+
+        <!-- Doctors List -->
+        <div id="doctorsList" style="display:none;background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;" class="animate-fadeInUp animate-delay-200">
+            <div style="padding:1rem;">
+                <div style="padding:2rem;text-align:center;color:var(--color-text-muted);">
+                    <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i>
+                    <p>Loading doctors...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;" class="animate-fadeInUp animate-delay-100">
+            <div style="display:flex;gap:0.5rem;">
+                <button class="btn btn-sm" id="filterAll" onclick="filterApts('all')" style="background:var(--c-500);color:#fff;">All</button>
+                <button class="btn btn-sm btn-ghost" id="filterUpcoming" onclick="filterApts('upcoming')" style="border:1.5px solid var(--color-border);">Upcoming</button>
+                <button class="btn btn-sm btn-ghost" id="filterPast" onclick="filterApts('past')" style="border:1.5px solid var(--color-border);">Past</button>
+            </div>
+            <select id="statusFilter" onchange="applyFilters()" class="form-control" style="max-width:160px;font-size:0.8rem;padding:0.4rem 0.75rem;">
+                <option value="">All Statuses</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Pending">Pending</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="hospitalFilter" onchange="applyFilters()" class="form-control" style="max-width:180px;font-size:0.8rem;padding:0.4rem 0.75rem;">
+                <option value="">All Hospitals</option>
+            </select>
+            <select id="specialityFilter" onchange="applyFilters()" class="form-control" style="max-width:180px;font-size:0.8rem;padding:0.4rem 0.75rem;">
+                <option value="">All Specialties</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="General">General</option>
+                <option value="General Physician">General Physician</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Dermatology">Dermatology</option>
+                <option value="Gynecology">Gynecology</option>
+                <option value="Ophthalmology">Ophthalmology</option>
+            </select>
+
+
+        </div>
+
+        <!-- Appointments List -->
+        <div style="background:#fff;border-radius:var(--radius-xl);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);overflow:hidden;" class="animate-fadeInUp animate-delay-200">
+            <div id="appointmentsList" style="padding:0.5rem 0;">
+                <div style="padding:2rem;text-align:center;color:var(--color-text-muted);">
+                    <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:0.75rem;display:block;"></i>
+                    <p>Loading your appointments...</p>
+                </div>
+            </div>
+        </div>
+
+</div>
+
+    <!-- Booking Modal -->
+    <div id="bookModal" class="modal-overlay hidden">
+        <div class="modal-panel">
+            <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="font-size:1rem;font-weight:700;color:var(--c-900);">Book Appointment</h3>
+                <button onclick="closeBookModal()" style="background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:1.1rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="padding:1.5rem;">
+                <!-- Doctor Info -->
+                <div style="display:flex;align-items:center;gap:1rem;background:var(--color-bg);border-radius:12px;padding:1rem;margin-bottom:1.25rem;">
+                    <div id="modalDocIcon" style="width:3rem;height:3rem;border-radius:50%;background:linear-gradient(135deg,var(--c-500),var(--c-700));display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:1.25rem;">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div>
+                        <p id="modalDocName" style="font-size:0.95rem;font-weight:700;color:var(--c-900);">—</p>
+                        <p id="modalDocSpec" style="font-size:0.8rem;color:var(--color-text-muted);">—</p>
+                    </div>
+                </div>
+                
+                <!-- Patient Details -->
+                <div style="background:#fff;border:1px solid var(--color-border);border-radius:12px;margin-bottom:1rem;overflow:hidden;">
+                    <div style="padding:0.75rem 1rem;border-bottom:1px solid var(--color-border);background:color-mix(in srgb,var(--c-50) 25%,#fff);">
+                        <p style="font-size:0.8rem;font-weight:700;color:var(--c-900);"><i class="fas fa-user" style="margin-right:0.4rem;color:var(--c-500);"></i>Your Details</p>
+                    </div>
+                    <div style="padding:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:0.85rem;">
+                        <div><span style="color:var(--color-text-muted);">Name:</span> <span id="patientName" style="font-weight:600;color:var(--c-900);">—</span></div>
+                        <div><span style="color:var(--color-text-muted);">Age:</span> <span id="patientAge" style="font-weight:600;color:var(--c-900);">—</span></div>
+                        <div><span style="color:var(--color-text-muted);">Gender:</span> <span id="patientGender" style="font-weight:600;color:var(--c-900);">—</span></div>
+                        <div><span style="color:var(--color-text-muted);">Blood:</span> <span id="patientBlood" style="font-weight:600;color:var(--c-900);">—</span></div>
+                        <div style="grid-column:span 2;"><span style="color:var(--color-text-muted);">Contact:</span> <span id="patientContact" style="font-weight:600;color:var(--c-900);">—</span></div>
+                    </div>
+                </div>
+                
+                <!-- Available Time Slots -->
+                <div style="margin-bottom:1rem;">
+                    <label class="form-label">Select Date & Time</label>
+                    <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;">
+                        <input type="date" id="modalDate" class="form-control" style="flex:1;">
+                        <select id="modalTime" class="form-control" style="flex:1;">
+                            <option value="">Select time</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                            <option value="17:00">05:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Reason -->
+                <div style="margin-bottom:1rem;">
+                    <label class="form-label">Reason for Visit</label>
+                    <input type="text" id="modalReason" class="form-control" placeholder="e.g. Routine check-up, headache...">
+                </div>
+                
+
+                
+                <div id="bookError" class="hidden" style="padding:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:0.85rem;margin-bottom:1rem;"></div>
+                <div style="display:flex;gap:0.75rem;">
+                    <button onclick="closeBookModal()" class="btn" style="flex:1;border:1px solid var(--color-border);background:#fff;">Cancel</button>
+                    <button onclick="confirmBooking()" id="bookSubmitBtn" class="btn btn-primary" style="flex:2;">
+                        <i class="fas fa-calendar-check" style="margin-right:0.5rem;"></i>Confirm Booking
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback / Rating Modal -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl animate-fadeInScale">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-yellow-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-star text-yellow-500 text-2xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800">Rate your consultation</h2>
+                <p id="rateDoctorName" class="text-sm text-gray-500">Dr. —</p>
+            </div>
+            
+            <form id="feedbackForm" onsubmit="submitFeedback(event)" class="space-y-6">
+                <div class="flex justify-center gap-2 star-rating">
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(1)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(2)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(3)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(4)"></i>
+                    <i class="fas fa-star cursor-pointer text-2xl" onclick="setRating(5)"></i>
+                </div>
+                <input type="hidden" id="selectedRating" value="5">
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Your Feedback</label>
+                    <textarea id="feedbackComment" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none" rows="4" placeholder="How was your experience with the doctor?"></textarea>
+                </div>
+                
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="hideRateModal()" class="flex-1 px-4 py-2.5 bg-gray-100 text-gray-600 font-semibold rounded-xl hover:bg-gray-200 transition-colors">Maybe Later</button>
+                    <button type="submit" class="flex-1 px-4 py-2.5 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all">Submit Feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Role guard: only patients allowed
+        (function() {
+            const user = Storage.getUser();
+            const doctor = Storage.getDoctor();
+            if (doctor) {
+                window.location.href = 'doctor-appointments.html';
+                return;
+            }
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+        })();
+
+let allAppointments = [];
+        let currentFilter = 'all';
+        let currentView = 'doctors';
+        let allDoctors = [];
+        let selectedDoctor = null;
+        let currentPatientData = null;
+
+        const specIcons = {
+            'General Physician': 'fa-stethoscope',
+            'Cardiology': 'fa-heart',
+            'Neurology': 'fa-brain',
+            'Pediatrics': 'fa-baby',
+            'Orthopedics': 'fa-bone',
+            'Dermatology': 'fa-allergies',
+            'Gynecology': 'fa-female',
+            'Ophthalmology': 'fa-eye'
+        };
+        const specColors = {
+            'General Physician': '#16a34a',
+            'Cardiology': '#dc2626',
+            'Neurology': '#7c3aed',
+            'Pediatrics': '#d97706',
+            'Orthopedics': '#8b5cf6',
+            'Dermatology': '#f59e0b',
+            'Gynecology': '#ec4899',
+            'Ophthalmology': '#06b6d4'
+        };
+
+        // Set min date to today
+        const dateInput = document.getElementById('docDateFilter');
+        if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const user = Storage.getUser();
+            if (user && user.fullName) {
+                document.getElementById('navUserName').textContent = user.fullName;
+            }
+            // Load patient data for modal
+            await loadPatientData();
+            // Start with doctors view
+            await loadDoctors();
+            populateDocHospitalFilter();
+        });
+
+        async function loadPatientData() {
+            const user = Storage.getUser();
+            if (!user) return;
+            try {
+                let patientData = user;
+                if (user.id) {
+                    try {
+                        const data = await API.getPatient(user.id);
+                        if (data) patientData = data;
+                    } catch (e) { console.log('Using localStorage patient data'); }
+                }
+                currentPatientData = patientData;
+            } catch (e) {
+                currentPatientData = user;
+            }
+        }
+
+        function switchView(view) {
+            currentView = view;
+            const doctorsBtn = document.getElementById('viewDoctorsBtn');
+            const apptsBtn = document.getElementById('viewApptsBtn');
+            const docFilters = document.getElementById('doctorFilters');
+            const docList = document.getElementById('doctorsList');
+            const aptFilters = document.querySelectorAll('#statusFilter, #hospitalFilter, #specialityFilter, #dayFilter, #timeFilter');
+            const aptList = document.getElementById('appointmentsList');
+            const pageTitle = document.getElementById('pageTitle');
+            const pageDesc = document.getElementById('pageDesc');
+
+            if (view === 'doctors') {
+                doctorsBtn.style.background = 'var(--c-500)';
+                doctorsBtn.style.color = '#fff';
+                doctorsBtn.style.border = '1.5px solid var(--c-500)';
+                apptsBtn.style.background = 'transparent';
+                apptsBtn.style.color = 'var(--color-text)';
+                apptsBtn.style.border = '1.5px solid var(--color-border)';
+                docFilters.style.display = 'flex';
+                docList.style.display = 'block';
+                aptFilters.forEach(f => f.parentElement.style.display = 'none');
+                aptList.style.display = 'none';
+                pageTitle.textContent = 'Find a Doctor';
+                pageDesc.textContent = 'Browse and book appointments with available doctors';
+                if (allDoctors.length === 0) loadDoctors();
+            } else {
+                apptsBtn.style.background = 'var(--c-500)';
+                apptsBtn.style.color = '#fff';
+                apptsBtn.style.border = '1.5px solid var(--c-500)';
+                doctorsBtn.style.background = 'transparent';
+                doctorsBtn.style.color = 'var(--color-text)';
+                doctorsBtn.style.border = '1.5px solid var(--color-border)';
+                docFilters.style.display = 'none';
+                docList.style.display = 'none';
+                aptFilters.forEach(f => f.parentElement.style.display = 'flex');
+                aptList.style.display = 'block';
+                pageTitle.textContent = 'My Appointments';
+                pageDesc.textContent = 'View and manage your upcoming consultations';
+                loadAppointments();
+            }
+        }
+
+        async function loadDoctors() {
+            const list = document.getElementById('doctorsList').querySelector('div') || document.getElementById('doctorsList');
+            try {
+                allDoctors = await API.getDoctors();
+                if (!allDoctors || allDoctors.length === 0) {
+                    list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-user-md" style="font-size:2rem;"></i><p>No doctors available</p></div>';
+                    return;
+                }
+                renderDoctorList(allDoctors);
+            } catch (e) {
+                console.error('Failed to load doctors:', e);
+                list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-exclamation-circle" style="color:#dc2626;"></i><p>Failed to load doctors</p></div>';
+            }
+        }
+
+        function renderDoctorList(doctors) {
+            const container = document.getElementById('doctorsList');
+            if (!doctors || doctors.length === 0) {
+                container.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--color-text-muted);"><i class="fas fa-user-md" style="font-size:2rem;"></i><p>No doctors found</p></div>';
+                return;
+            }
+            container.innerHTML = doctors.map(doc => {
+                const spec = doc.specialization || 'General Physician';
+                const icon = specIcons[spec] || 'fa-user-md';
+                const color = specColors[spec] || 'var(--c-500)';
+                const name = doc.name || 'Dr. Unknown';
+                const hospital = doc.hospital || (doc.hospitalEntity && doc.hospitalEntity.name) || 'General Hospital';
+                const exp = doc.experienceYears ? doc.experienceYears + ' yrs' : 'N/A';
+                const qual = doc.qualification || '';
+                return '<div class="doctor-card" onclick="openBookModal(' + doc.id + ')" style="margin-bottom:0.75rem;">' +
+                    '<div style="width:3rem;height:3rem;border-radius:50%;background:linear-gradient(135deg,' + color + ',#666);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:1.25rem;">' +
+                        '<i class="fas ' + icon + '"></i></div>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">' +
+                            '<div><h4 style="font-size:0.95rem;font-weight:700;color:var(--c-900);">' + name + '</h4>' +
+                            '<p style="font-size:0.8rem;color:' + color + ';font-weight:600;">' + spec + '</p></div>' +
+                            '<span class="status-badge status-confirmed">Available</span>' +
+                        '</div>' +
+                        '<p style="font-size:0.8rem;color:var(--color-text-muted);margin-top:0.25rem;"><i class="fas fa-hospital" style="margin-right:0.4rem;"></i>' + hospital + '</p>' +
+                        '<div style="display:flex;gap:1rem;margin-top:0.375rem;font-size:0.75rem;color:var(--color-text-muted);">' +
+                            (qual ? '<span><i class="fas fa-graduation-cap"></i> ' + qual + '</span>' : '') +
+                            '<span><i class="fas fa-briefcase"></i> ' + exp + '</span>' +
+                        '</div>' +
+                    '</div></div>';
+            }).join('');
+        }
+
+        function filterDoctors() {
+            const hospitalFilter = document.getElementById('docHospitalFilter').value;
+            const specialtyFilter = document.getElementById('docSpecialtyFilter').value;
+            let filtered = [...allDoctors];
+            if (hospitalFilter) {
+                filtered = filtered.filter(d => {
+                    const h = d.hospital || (d.hospitalEntity && d.hospitalEntity.name) || '';
+                    return h === hospitalFilter;
+                });
+            }
+            if (specialtyFilter) {
+                filtered = filtered.filter(d => d.specialization === specialtyFilter);
+            }
+            renderDoctorList(filtered);
+        }
+
+        function populateDocHospitalFilter() {
+            const hospitalSet = new Set();
+            allDoctors.forEach(d => {
+                const h = d.hospital || (d.hospitalEntity && d.hospitalEntity.name);
+                if (h) hospitalSet.add(h);
+            });
+            const select = document.getElementById('docHospitalFilter');
+            // Keep first option
+            while (select.options.length > 1) select.remove(1);
+            Array.from(hospitalSet).sort().forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h;
+                opt.textContent = h;
+                select.appendChild(opt);
+            });
+        }
+
+        function openBookModal(doctorId) {
+            const doc = allDoctors.find(d => d.id === doctorId);
+            if (!doc) return;
+            selectedDoctor = doc;
+            const spec = doc.specialization || 'General Physician';
+            const color = specColors[spec] || 'var(--c-500)';
+            
+            // Set doctor info
+            document.getElementById('modalDocIcon').style.background = 'linear-gradient(135deg,' + color + ',#666)';
+            document.getElementById('modalDocName').textContent = doc.name || 'Dr. Unknown';
+            const hospitalName = doc.hospital || (doc.hospitalEntity && doc.hospitalEntity.name) || 'General Hospital';
+            document.getElementById('modalDocSpec').textContent = spec + ' · ' + hospitalName;
+            
+            // Set patient data
+            const p = currentPatientData || Storage.getUser() || {};
+            document.getElementById('patientName').textContent = p.fullName || p.name || '—';
+            document.getElementById('patientAge').textContent = p.age || '—';
+            document.getElementById('patientGender').textContent = p.gender || '—';
+            document.getElementById('patientBlood').textContent = p.bloodGroup || '—';
+            document.getElementById('patientContact').textContent = p.contactNumber || p.phone || '—';
+            
+            // Reset form
+            document.getElementById('modalDate').value = '';
+            document.getElementById('modalTime').value = '';
+            document.getElementById('modalReason').value = '';
+
+            document.getElementById('bookError').classList.add('hidden');
+            
+            // Show modal
+            document.getElementById('bookModal').classList.remove('hidden');
+        }
+
+        function closeBookModal() {
+            document.getElementById('bookModal').classList.add('hidden');
+            selectedDoctor = null;
+        }
+
+        async function confirmBooking() {
+            const btn = document.getElementById('bookSubmitBtn');
+            const errEl = document.getElementById('bookError');
+            errEl.classList.add('hidden');
+            
+            if (!selectedDoctor) return;
+            
+            const date = document.getElementById('modalDate').value;
+            const time = document.getElementById('modalTime').value;
+            
+            if (!date || !time) {
+                errEl.textContent = 'Please select date and time.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+            
+            const user = Storage.getUser();
+            const payload = {
+                doctor: { id: selectedDoctor.id },
+                appointmentDate: date,
+                appointmentTime: time + ':00',
+                purpose: document.getElementById('modalReason').value || 'Consultation',
+                consultationType: 'Offline',
+                status: 'Pending'
+            };
+            if (user && user.id) payload.patient = { id: user.id };
+            
+            try {
+                await API.bookAppointment(payload);
+                UI.showSuccess('Appointment booked with Dr. ' + selectedDoctor.name + '!');
+                closeBookModal();
+                // Switch to appointments view
+                switchView('appointments');
+            } catch (err) {
+                errEl.textContent = err.message || 'Booking failed.';
+                errEl.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Booking';
+            }
+        }
+
+        async function loadAppointments() {
+            const list = document.getElementById('appointmentsList');
+            try {
+                const user = Storage.getUser();
+                const patientId = user?.id || user?.patientId;
+                let appointments = [];
+                if (patientId) {
+                    appointments = await API.getAppointmentsByPatient(patientId);
+                } else {
+                    // Fallback to all appointments filtered client-side
+                    appointments = await API.getAppointments();
+                }
+                allAppointments = appointments || [];
+                populateAptHospitalFilter();
+                applyFilters();
+            } catch (e) {
+                console.error('Failed to load appointments:', e);
+                list.innerHTML = `
+                    <div style="padding:2.5rem;text-align:center;color:var(--color-text-muted);">
+                        <i class="fas fa-exclamation-circle" style="font-size:2rem;margin-bottom:0.75rem;display:block;color:var(--color-danger);"></i>
+                        <p>Failed to load appointments.</p>
+                        <button onclick="loadAppointments()" class="btn btn-sm btn-ghost" style="margin-top:0.75rem;">
+                            <i class="fas fa-redo"></i> Retry
+                        </button>
+                    </div>`;
+            }
+        }
+
+        function populateAptHospitalFilter() {
+            const hospitalSet = new Set();
+            allAppointments.forEach(a => {
+                const h = a.doctor?.hospital || a.doctor?.hospitalEntity?.name;
+                if (h) hospitalSet.add(h);
+            });
+            const select = document.getElementById('hospitalFilter');
+            // Keep first option, add new ones
+            while (select.options.length > 1) select.remove(1);
+            Array.from(hospitalSet).sort().forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h;
+                opt.textContent = h;
+                select.appendChild(opt);
+            });
+        }
+
+        function filterApts(type) {
+            currentFilter = type;
+            document.querySelectorAll('[id^="filter"]').forEach(btn => {
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--color-text)';
+                btn.style.border = '1.5px solid var(--color-border)';
+            });
+            const activeBtn = document.getElementById('filter' + type.charAt(0).toUpperCase() + type.slice(1));
+            if (activeBtn) {
+                activeBtn.style.background = 'var(--c-500)';
+                activeBtn.style.color = '#fff';
+                activeBtn.style.border = '1.5px solid var(--c-500)';
+            }
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const list = document.getElementById('appointmentsList');
+            const statusFilter = document.getElementById('statusFilter').value;
+            const hospitalFilter = document.getElementById('hospitalFilter').value;
+            const specialityFilter = document.getElementById('specialityFilter').value;
+
+
+
+            let filtered = [...allAppointments];
+
+            // Exclude "Available" slots (those are for doctors)
+            filtered = filtered.filter(a => a.status !== 'Available');
+
+            // Date filter (upcoming/past)
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (currentFilter === 'upcoming') {
+                filtered = filtered.filter(a => {
+                    if (!a.appointmentDate) return false;
+                    const d = new Date(a.appointmentDate);
+                    return d >= today && a.status !== 'Cancelled';
+                });
+            } else if (currentFilter === 'past') {
+                filtered = filtered.filter(a => {
+                    if (!a.appointmentDate) return false;
+                    const d = new Date(a.appointmentDate);
+                    return d < today || a.status === 'Cancelled';
+                });
+            }
+
+            // Status filter
+            if (statusFilter) {
+                filtered = filtered.filter(a => a.status === statusFilter);
+            }
+
+            // Hospital filter
+            if (hospitalFilter) {
+                filtered = filtered.filter(a => {
+                    const h = a.doctor?.hospital || a.doctor?.hospitalEntity?.name || '';
+                    return h === hospitalFilter;
+                });
+            }
+
+            // Speciality filter
+            if (specialityFilter) {
+                filtered = filtered.filter(a => {
+                    const spec = a.doctor?.specialization || a.doctorSpecialization || '';
+                    return spec.toLowerCase().includes(specialityFilter.toLowerCase());
+                });
+            }
+
+
+
+
+
+            // Sort by date (newest first for upcoming, oldest first for past)
+            filtered.sort((a, b) => {
+                const da = a.appointmentDate ? new Date(a.appointmentDate) : new Date(0);
+                const db = b.appointmentDate ? new Date(b.appointmentDate) : new Date(0);
+                return currentFilter === 'past' ? db - da : da - db;
+            });
+
+            if (!filtered.length) {
+                list.innerHTML = `
+                    <div style="padding:2.5rem;text-align:center;color:var(--color-text-muted);">
+                        <i class="fas fa-calendar-plus" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;color:var(--c-200);"></i>
+                        <p style="font-weight:600;color:var(--c-900);margin-bottom:0.3rem;">No appointments found</p>
+                        <p style="font-size:0.85rem;margin-bottom:1rem;">You don't have any ${currentFilter === 'upcoming' ? 'upcoming' : currentFilter === 'past' ? 'past' : ''} appointments matching your filters.</p>
+                        <a href="hospitals.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Book an Appointment</a>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(apt => {
+                const date = apt.appointmentDate ? new Date(apt.appointmentDate).toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD';
+                const time = apt.appointmentTime ? apt.appointmentTime.substring(0, 5) : '--:--';
+                const statusClass = apt.status === 'Confirmed' ? 'status-confirmed' : apt.status === 'Pending' ? 'status-pending' : apt.status === 'Cancelled' ? 'status-cancelled' : 'status-scheduled';
+                const typeIcon = '<i class="fas fa-hospital" style="color:var(--c-500);margin-left:0.5rem;"></i>';
+                const doctorName = apt.doctorName || (apt.doctor ? `Dr. ${apt.doctor.name || 'Unknown'}` : 'Dr. Unknown');
+                const doctorSpec = apt.doctorSpecialization || (apt.doctor ? apt.doctor.specialization : 'General');
+                const hospital = apt.doctor?.hospital || apt.doctor?.hospitalEntity?.name || 'General Hospital';
+                const purpose = apt.reason || apt.purpose || 'Consultation';
+
+                return `<div class="apt-row" style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--color-border);transition:background .2s;">
+                    <div style="display:flex;align-items:center;gap:0.875rem;">
+                        <div style="width:3rem;text-align:center;background:var(--c-50);border-radius:var(--radius-md);padding:0.35rem 0;flex-shrink:0;">
+                            <p style="font-size:0.75rem;font-weight:700;color:var(--c-700);">${date.split(' ')[0]}</p>
+                            <p style="font-size:0.85rem;font-weight:800;color:var(--c-900);">${date.split(' ')[1] || ''} ${date.split(' ')[2] || ''}</p>
+                        </div>
+                        <div>
+                            <p style="font-size:0.875rem;font-weight:700;color:var(--c-900);">${doctorName} ${typeIcon}</p>
+                            <p style="font-size:0.78rem;color:var(--color-text-muted);">${doctorSpec} · ${hospital} · ${time} · ${purpose}</p>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0;">
+                        <span class="status-badge ${statusClass}">${apt.status || 'Pending'}</span>
+                        ${apt.status === 'Completed' ? `<button onclick="showRateModal(${apt.id}, ${apt.doctor?.id || 'null'}, '${doctorName.replace(/'/g, "\\'")}')" class="btn btn-primary btn-sm" style="font-size:0.75rem;padding:0.25rem 0.75rem;"><i class="fas fa-star"></i> Rate</button>` : ''}
+                        ${apt.status !== 'Cancelled' && apt.status !== 'Completed' ? `<button onclick="cancelAppointment(${apt.id})" class="btn btn-ghost btn-sm" style="color:var(--color-danger);font-size:0.75rem;" title="Cancel"><i class="fas fa-times"></i></button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function cancelAppointment(id) {
+            if (!confirm('Are you sure you want to cancel this appointment?')) return;
+            try {
+                await API.updateAppointmentStatus(id, 'Cancelled');
+                UI.showSuccess('Appointment cancelled.');
+                await loadAppointments();
+            } catch (err) {
+                UI.showError(err.message || 'Failed to cancel appointment.');
+            }
+        }
+
+        // ─── Feedback / Rating ────────────────────────────────────────────────
+        let currentRateAptId = null;
+        let currentRateDoctorId = null;
+
+        function showRateModal(aptId, doctorId, doctorName) {
+            currentRateAptId = aptId;
+            currentRateDoctorId = doctorId;
+            document.getElementById('rateDoctorName').textContent = 'Dr. ' + doctorName;
+            document.getElementById('feedbackModal').classList.remove('hidden');
+            // Reset stars
+            setRating(5);
+            document.getElementById('feedbackComment').value = '';
+        }
+
+        function hideRateModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+        }
+
+        function setRating(r) {
+            const stars = document.querySelectorAll('.star-rating i');
+            stars.forEach((s, idx) => {
+                if (idx < r) {
+                    s.classList.remove('far');
+                    s.classList.add('fas');
+                    s.style.color = '#fbbf24';
+                } else {
+                    s.classList.remove('fas');
+                    s.classList.add('far');
+                    s.style.color = '#d1d5db';
+                }
+            });
+            document.getElementById('selectedRating').value = r;
+        }
+
+        async function submitFeedback(e) {
+            e.preventDefault();
+            const rating = parseInt(document.getElementById('selectedRating').value);
+            const comment = document.getElementById('feedbackComment').value;
+            const user = Storage.getUser();
+
+            if (!currentRateDoctorId) {
+                UI.showError('Doctor information missing.');
+                return;
+            }
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+            try {
+                await API.createReview({
+                    patient: { id: user.id },
+                    doctor: { id: currentRateDoctorId },
+                    rating: rating,
+                    comment: comment
+                });
+                
+                UI.showSuccess('Thank you for your feedback!');
+                hideRateModal();
+                // Optionally update appointment status so they can't rate again
+                // await API.updateAppointmentStatus(currentRateAptId, 'Completed_Rated'); 
+                await loadAppointments();
+            } catch (err) {
+                UI.showError(err.message || 'Failed to submit feedback.');
+                btn.disabled = false;
+                btn.innerHTML = 'Submit Feedback';
+            }
+        }
+
+    </script>
+</body>
+</html>
+

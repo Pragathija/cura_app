@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login to your Cura Healthcare account to manage appointments, medications, and more.">
+    <title>Login — Cura Healthcare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>
+        .login-type-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .login-type-btn.active {
+            background: var(--c-500);
+            color: #fff;
+            border-color: var(--c-500);
+        }
+        .login-type-btn:hover:not(.active) {
+            border-color: var(--c-500);
+            color: var(--c-500);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-layout">
+        <!-- Left Panel -->
+        <div class="auth-panel-left">
+            <div style="position:relative;z-index:2;max-width:26rem;">
+                <div class="auth-logo-mark">
+                    <i class="fas fa-heartbeat" style="animation:heartbeat 1.5s ease-in-out infinite;"></i>
+                </div>
+                <h1 class="auth-tagline">Your health journey<br>starts here.</h1>
+                <p class="auth-sub">Cura connects you with verified doctors, smart medication tracking, and instant emergency response — all in one place.</p>
+                <div style="display:flex;flex-direction:column;gap:1rem;margin-top:2.5rem;">
+                    <div style="display:flex;align-items:center;gap:0.875rem;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:1rem 1.25rem;">
+                        <i class="fas fa-calendar-check" style="color:var(--c-200);font-size:1.1rem;width:1.25rem;"></i>
+                        <div>
+                            <p style="font-size:0.875rem;font-weight:600;color:#fff;">Book Appointments</p>
+                            <p style="font-size:0.78rem;color:rgba(255,255,255,0.55);">Instant scheduling with top specialists</p>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.875rem;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:1rem 1.25rem;">
+                        <i class="fas fa-pills" style="color:var(--c-200);font-size:1.1rem;width:1.25rem;"></i>
+                        <div>
+                            <p style="font-size:0.875rem;font-weight:600;color:#fff;">Medication Reminders</p>
+                            <p style="font-size:0.78rem;color:rgba(255,255,255,0.55);">Never miss a dose again</p>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.875rem;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:1rem 1.25rem;">
+                        <i class="fas fa-shield-alt" style="color:var(--c-200);font-size:1.1rem;width:1.25rem;"></i>
+                        <div>
+                            <p style="font-size:0.875rem;font-weight:600;color:#fff;">Secure Health Records</p>
+                            <p style="font-size:0.78rem;color:rgba(255,255,255,0.55);">End-to-end encrypted & private</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="auth-panel-right">
+            <div class="auth-form-box animate-fadeIn">
+                <!-- Header -->
+                <div style="margin-bottom:2rem;">
+                    <a href="index.html" class="cura-logo" style="font-size:1.25rem;margin-bottom:1.75rem;display:inline-flex;">
+                        <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;">
+                            <i class="fas fa-heartbeat"></i>
+                        </span>
+                        Cura<span class="logo-dot"></span>
+                    </a>
+                    <h2 style="font-size:1.65rem;font-weight:800;color:var(--c-900);letter-spacing:-0.025em;margin-bottom:0.4rem;">Welcome back</h2>
+                    <p style="color:var(--color-text-muted);font-size:0.9rem;">Sign in to your Cura account</p>
+                </div>
+
+                <!-- Login Type Selector -->
+                <div style="margin-bottom:1.5rem;">
+                    <label class="form-label">Login as</label>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button type="button" class="login-type-btn active" data-type="patient" onclick="setLoginType('patient')">
+                            <i class="fas fa-user-injured"></i> Patient
+                        </button>
+                        <button type="button" class="login-type-btn" data-type="hospital" onclick="setLoginType('hospital')">
+                            <i class="fas fa-hospital"></i> Hospital
+                        </button>
+                        <button type="button" class="login-type-btn" data-type="doctor" onclick="setLoginType('doctor')">
+                            <i class="fas fa-user-md"></i> Doctor
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form id="loginForm" style="display:flex;flex-direction:column;gap:1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="identifier" id="identifierLabel">Email address</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-envelope input-icon" id="identifierIcon"></i>
+                            <input type="text" id="identifier" class="form-control" placeholder="you@example.com" required autocomplete="email">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label class="form-label" for="password">Password</label>
+                            <a href="forgot-password.html" style="font-size:0.8rem;color:var(--c-500);font-weight:600;">Forgot password?</a>
+                        </div>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password" style="padding-right:2.75rem;">
+                            <button type="button" onclick="togglePwd('password','eyeIcon')" style="position:absolute;right:0.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--color-text-muted);cursor:pointer;padding:0;">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="loginError" class="alert alert-danger" style="display:none;"></div>
+
+                    <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%;padding:0.875rem;margin-top:0.25rem;font-size:0.95rem;">
+                        Sign In
+                    </button>
+                </form>
+
+                <p style="text-align:center;margin-top:1.75rem;font-size:0.875rem;color:var(--color-text-muted);">
+                    Don't have an account?
+                    <a href="signup.html" style="color:var(--c-500);font-weight:700;">Create one</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (Storage.isAuthenticated()) {
+                Storage.navigateToDashboard();
+            }
+        });
+        
+        let currentLoginType = 'patient';
+
+        function setLoginType(type) {
+            currentLoginType = type;
+            document.querySelectorAll('.login-type-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === type);
+            });
+
+            const identifierLabel = document.getElementById('identifierLabel');
+            const identifierIcon = document.getElementById('identifierIcon');
+            const identifierInput = document.getElementById('identifier');
+
+            if (type === 'patient') {
+                identifierLabel.textContent = 'Email or Patient ID';
+                identifierIcon.className = 'fas fa-envelope input-icon';
+                identifierInput.placeholder = 'you@example.com or PAT-XXXX';
+                identifierInput.type = 'text';
+            } else if (type === 'hospital') {
+                identifierLabel.textContent = 'Email or Hospital ID';
+                identifierIcon.className = 'fas fa-hospital input-icon';
+                identifierInput.placeholder = 'hospital@example.com or HOSP-XXXX';
+                identifierInput.type = 'text';
+            } else if (type === 'doctor') {
+                identifierLabel.textContent = 'Doctor ID';
+                identifierIcon.className = 'fas fa-id-card input-icon';
+                identifierInput.placeholder = 'e.g. HOSP-XXXX-DOC-0001';
+                identifierInput.type = 'text';
+            }
+        }
+
+        function togglePwd(inputId, iconId) {
+            const inp = document.getElementById(inputId);
+            const ico = document.getElementById(iconId);
+            if (inp.type === 'password') { inp.type = 'text'; ico.className = 'fas fa-eye-slash'; }
+            else { inp.type = 'password'; ico.className = 'fas fa-eye'; }
+        }
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const identifier = document.getElementById('identifier').value.trim();
+            const password = document.getElementById('password').value;
+            const errEl = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+            errEl.style.display = 'none';
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in…';
+
+            try {
+                let data;
+                // CRITICAL: Clear all localStorage FIRST to prevent stale role data causing redirect loops
+                Storage.clear();
+                
+                if (currentLoginType === 'patient') {
+                    // Check if identifier looks like a patient ID
+                    if (identifier.startsWith('PAT-')) {
+                        data = await API.patientIdLogin(identifier, password);
+                    } else {
+                        data = await API.patientLogin(identifier, password);
+                    }
+                    Storage.setToken(data.token);
+                    Storage.setUser(data.patient || data.user);
+                    // Explicitly set role type to distinguish from other user types
+                    localStorage.setItem('cura_user_role', 'PATIENT');
+                    window.location.href = 'patient-dashboard.html';
+                } else if (currentLoginType === 'hospital') {
+                    data = await API.hospitalLogin(identifier, password);
+                    Storage.setToken(data.token);
+                    Storage.setHospital(data.hospital || data.user);
+                    localStorage.setItem('cura_user_role', 'HOSPITAL');
+                    window.location.href = 'hospital-profile.html';
+                } else if (currentLoginType === 'doctor') {
+                    data = await API.doctorLogin(identifier, password);
+                    Storage.setToken(data.token);
+                    Storage.setDoctor(data.doctor || data.user);
+                    localStorage.setItem('cura_user_role', 'DOCTOR');
+                    window.location.href = 'doctor-dashboard.html';
+                }
+            } catch (err) {
+                errEl.innerHTML = '<i class="fas fa-exclamation-circle" style="margin-right:0.4rem;"></i>' + (err.message || 'Login failed. Please try again.');
+                errEl.style.display = 'flex';
+                btn.disabled = false;
+                btn.innerHTML = 'Sign In';
+            }
+        });
+    </script>
+</body>
+</html>
+

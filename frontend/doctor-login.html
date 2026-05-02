@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Login - Cura Healthcare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gradient-to-br from-teal-50 to-cyan-100 min-h-screen flex items-center justify-center py-8">
+    <div class="max-w-md w-full mx-4">
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                <a href="index.html" class="cura-logo" style="font-size:1.25rem;margin-bottom:1.5rem;display:inline-flex;">
+                    <span class="logo-icon" style="width:1.875rem;height:1.875rem;font-size:0.85rem;border-radius:0.45rem;">
+                        <i class="fas fa-heartbeat"></i>
+                    </span>
+                    Cura<span class="logo-dot"></span>
+                </a>
+                <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mt-4 mb-3">
+                    <i class="fas fa-user-md text-3xl text-teal-600"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Doctor Login</h1>
+                <p class="text-gray-500 mt-2">Sign in with your Doctor ID and password</p>
+            </div>
+
+            <form id="doctorLoginForm" class="space-y-5">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-1">Doctor ID</label>
+                    <div class="relative">
+                        <i class="fas fa-id-card absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="doctorId" placeholder="e.g. HOSP-XXXX-DOC-0001" class="w-full pl-10 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" required>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-gray-700 font-medium">Password</label>
+                        <a href="forgot-password.html" class="text-sm text-teal-600 font-medium hover:underline">Forgot password?</a>
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="password" id="password" placeholder="Enter your password" class="w-full pl-10 pr-10 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" required>
+                        <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg"></div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-teal-600 text-white py-3 rounded-lg font-semibold hover:bg-teal-700 transition">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                </button>
+            </form>
+
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 text-center">
+                    <i class="fas fa-info-circle text-teal-500 mr-1"></i>
+                    Doctors are registered by their hospitals. Contact your hospital administrator if you don't have a Doctor ID.
+                </p>
+            </div>
+
+            <p class="text-center mt-6 text-gray-500 text-sm">
+                Not a doctor? <a href="login.html" class="text-teal-600 font-medium">Patient / Hospital Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (Storage.isAuthenticated()) {
+                Storage.navigateToDashboard();
+            }
+        });
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.className = 'fas fa-eye';
+            }
+        }
+
+        document.getElementById('doctorLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById('errorMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            errorEl.classList.add('hidden');
+
+            const doctorId = document.getElementById('doctorId').value.trim();
+            const password = document.getElementById('password').value;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Signing in...';
+
+            try {
+                Storage.clear();
+                const data = await API.doctorLogin(doctorId, password);
+                if (data.success) {
+                    Storage.setToken(data.token);
+                    Storage.setDoctor(data.doctor || data.user);
+                    // Explicitly set role type to distinguish from other user types
+                    localStorage.setItem('cura_user_role', 'DOCTOR');
+                    window.location.href = 'doctor-dashboard.html';
+                } else {
+                    throw new Error(data.message || 'Login failed');
+                }
+            } catch (err) {
+                errorEl.textContent = err.message || 'Invalid Doctor ID or password. Please try again.';
+                errorEl.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Sign In';
+            }
+        });
+    </script>
+</body>
+</html>
+
